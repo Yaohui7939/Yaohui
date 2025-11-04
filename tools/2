@@ -1,0 +1,71 @@
+python - <<'PY'
+import os, math, numpy as np
+from pathlib import Path
+
+ROOT = Path('/home/yaohui/data/carla_kitti_nf_v4')
+CAL  = [ROOT/'training/calib', ROOT/'testing/calib']
+
+# ======= 按 D2 的 [BEST] 结果填写 =======
+ROT_FIX = math.pi/2     # 例如: 0,  math.pi/2, -math.pi/2, math.pi
+DO_REFLECT_Y = False     # 例如: True/False
+DX, DY = 0.0, 0.0        # 若 [BEST] 给出非 0 就填上
+# =====================================
+
+def read_calib(p):
+    M={}
+    with open(p) as f:
+        for ln in f:
+            if ':' not in ln: continue
+            k,v = ln.split(':',1)
+            vals = [float(x) for x in v.strip().split()]
+            M[k]=np.array(vals, dtype=np.float32)
+    return M
+
+def write_calib(p, M):
+    def line(tag, arr):
+        arr = np.asarray(arr).reshape(-1)
+        return f"{tag}: " + ' '.join(f"{x:.12e}" for x in arr) + '\n'
+    with open(p, 'w') as f:
+        for k in ['P0','P1','P2','P3']:
+            if k in M: f.write(line(k, M[k]))
+        if 'R0_rect' in M: f.write(line('R0_rect', M['R0_rect']))
+        if 'Tr_velo_to_cam' in M: f.write(line('Tr_velo_to_cam', M['Tr_velo_to_cam']))
+        if 'Tr_imu_to_velo' in M: f.write(line('Tr_imu_to_velo', M['Tr_imu_to_velo']))
+
+def make_Tfix(rot, reflectY, dx, dy):
+    # 4x4，平面旋转 +（可选）y 反射 + 平移
+    c,s = math.cos(rot), math.sin(rot)
+    Rz = np.array([[c,-s,0],[s,c,0],[0,0,1]], dtype=np.float32)
+    if reflectY:
+        Ry = np.diag([1,-1,1]).astype(np.float32)
+        Rz = Ry @ Rz
+    T = np.eye(4, dtype=np.float32)
+    T[:3,:3] = Rz
+    T[0,3] = dx
+    T[1,3] = dy
+    return T
+
+Tfix_inv = np.linalg.inv(make_Tfix(ROT_FIX, DO_REFLECT_Y, DX, DY))
+
+def to44(tr34):
+    T = np.eye(4, dtype=np.float32)
+    T[:3,:3] = tr34.reshape(3,4)[:,:3]
+    T[:3, 3] = tr34.reshape(3,4)[:, 3]
+    return T
+
+def to34(T):
+    return np.hstack([T[:3,:3], T[:3,3:4]]).reshape(-1)
+
+files=0
+for caldir in CAL:
+    if not caldir.exists(): continue
+    for p in sorted(caldir.glob('*.txt')):
+        M = read_calib(p)
+        if 'Tr_velo_to_cam' not in M: continue
+        V = to44(M['Tr_velo_to_cam'])
+        V_new = V @ Tfix_inv   # 右乘 (T_fix)^-1
+        M['Tr_velo_to_cam'] = to34(V_new)
+        write_calib(p, M)
+        files += 1
+print(f"[WRITE] rewrote {files} calib files with T_fix")
+PY

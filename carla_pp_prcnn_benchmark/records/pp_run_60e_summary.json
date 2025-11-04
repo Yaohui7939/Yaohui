@@ -1,0 +1,20 @@
+{
+  "project": "PointPillars vs PointRCNN",
+  "dataset": "CARLA Custom3D",
+  "train_frames": 1800,
+  "val_frames": 200,
+  "config_yaml": "carla_pp_prcnn_benchmark/training/cfgs/carla_custom_pointpillars.yaml",
+  "epochs": 60,
+  "ckpt": "output/cfgs/carla_custom_pointpillars/carla_pp/ckpt/checkpoint_epoch_60.pth",
+  "postproc": {
+    "score_thresh": 0.2,
+    "nms": {
+      "type": "nms_gpu",
+      "thresh": 0.01,
+      "pre_max": 4096,
+      "post_max": 500
+    }
+  },
+  "dump_dir": "output/cfgs/carla_custom_pointpillars/carla_pp/dump_val",
+  "created_at": "2025-11-01 20:34:03"
+}

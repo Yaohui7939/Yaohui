@@ -1,0 +1,2 @@
+tag,score_thresh,nms_thresh,frames,det_per_frame,total_det,recall_rcnn_0.5,recall_rcnn_0.3,mAP@0.50,eval_dir,car_ap_0.50,car_ap_0.70,car_ap_0.30,recall@0.50_log
+grid_s0.05_n0.70,0.05,0.7,40,67.375,2695,0.025,0.2875,,/home/yaohui/OpenPCDet/output/training/cfgs/carla_custom_pointrcnn_smoke/final_grid_s0.05_n0.70,,,,

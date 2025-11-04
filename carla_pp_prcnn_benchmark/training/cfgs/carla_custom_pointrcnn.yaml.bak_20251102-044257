@@ -1,0 +1,220 @@
+CLASS_NAMES:
+- Car
+- Pedestrian
+DATA_CONFIG:
+  _BASE_CONFIG_: /home/yaohui/OpenPCDet/carla_pp_prcnn_benchmark/training/cfgs/dataset_custom.yaml
+  POINT_CLOUD_RANGE:
+  - 0
+  - -40
+  - -3
+  - 70.4
+  - 40
+  - 1
+  DATA_PATH: ./data/custom_infos
+  INFO_PATH:
+    train:
+    - infos_train.pkl
+    test:
+    - infos_val.pkl
+MODEL:
+  NAME: PointRCNN
+  BACKBONE_3D:
+    NAME: PointNet2MSG
+    SA_CONFIG:
+      NPOINTS:
+      - 4096
+      - 1024
+      - 256
+      - 64
+      RADIUS:
+      - - 0.2
+        - 0.4
+      - - 0.4
+        - 0.8
+      - - 0.8
+        - 1.2
+      - - 1.2
+        - 2.4
+      NSAMPLE:
+      - - 16
+        - 32
+      - - 16
+        - 32
+      - - 16
+        - 32
+      - - 16
+        - 32
+      MLPS:
+      - - - 16
+          - 16
+          - 32
+        - - 32
+          - 32
+          - 64
+      - - - 64
+          - 64
+          - 128
+        - - 64
+          - 96
+          - 128
+      - - - 128
+          - 196
+          - 256
+        - - 128
+          - 196
+          - 256
+      - - - 256
+          - 256
+          - 512
+        - - 256
+          - 384
+          - 512
+    FP_MLPS:
+    - - 128
+      - 128
+    - - 256
+      - 256
+    - - 512
+      - 512
+    - - 512
+      - 512
+  POINT_HEAD:
+    NAME: PointHeadBox
+    CLS_FC:
+    - 256
+    - 256
+    REG_FC:
+    - 256
+    - 256
+    CLASS_AGNOSTIC: false
+    LOSS_CONFIG:
+      LOSS_WEIGHTS:
+        point_cls_weight: 1.0
+        point_box_weight: 1.0
+    TARGET_CONFIG:
+      GT_EXTRA_WIDTH:
+      - 0.2
+      - 0.2
+      - 0.2
+      BOX_CODER: PointResidualCoder
+      BOX_CODER_CONFIG:
+        mean_size:
+        - - 4.331
+          - 1.992
+          - 1.662
+        - - 0.376
+          - 0.376
+          - 1.86
+  ROI_HEAD:
+    NAME: PointRCNNHead
+    CLASS_AGNOSTIC: false
+    SHARED_FC:
+    - 256
+    - 256
+    CLS_FC:
+    - 256
+    - 256
+    REG_FC:
+    - 256
+    - 256
+    DP_RATIO: 0.0
+    TARGET_CONFIG:
+      BOX_CODER: ResidualCoder
+      ROI_PER_IMAGE: 128
+      FG_RATIO: 0.5
+      SAMPLE_ROI_BY_EACH_CLASS: true
+      REG_FG_THRESH: 0.55
+      CLS_FG_THRESH: 0.75
+      CLS_BG_THRESH: 0.25
+      HARD_BG_RATIO: 0.8
+      CLS_BG_THRESH_LO: 0.1
+      CLS_BG_THRESH_HI: 0.55
+      CLS_SCORE_TYPE: cls
+      CLS_SCORE_THRESH: 0.0
+    LOSS_CONFIG:
+      LOSS_WEIGHTS:
+        rcnn_cls_weight: 1.0
+        rcnn_reg_weight: 1.0
+        rcnn_corner_weight: 1.0
+        code_weights:
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+    NMS_CONFIG:
+      TRAIN:
+        NMS_TYPE: nms_gpu
+        NMS_THRESH: 0.7
+        NMS_PRE_MAXSIZE: 9000
+        NMS_POST_MAXSIZE: 512
+        MULTI_CLASSES_NMS: false
+      TEST:
+        NMS_TYPE: nms_gpu
+        NMS_THRESH: 0.7
+        NMS_PRE_MAXSIZE: 9000
+        NMS_POST_MAXSIZE: 512
+        MULTI_CLASSES_NMS: false
+    USE_BN: false
+    XYZ_UP_LAYER:
+    - 128
+    - 128
+    SA_CONFIG:
+      NPOINTS:
+      - 128
+      - 32
+      RADIUS:
+      - 0.2
+      - 0.4
+      NSAMPLE:
+      - 64
+      - 64
+      MLPS:
+      - - 128
+        - 128
+        - 256
+      - - 256
+        - 256
+        - 512
+    ROI_POINT_POOL:
+      POOL_EXTRA_WIDTH:
+      - 0.2
+      - 0.2
+      - 0.2
+      NUM_SAMPLED_POINTS: 512
+      DEPTH_NORMALIZER: 70.4
+  POST_PROCESSING:
+    RECALL_THRESH_LIST:
+    - 0.3
+    - 0.5
+    - 0.7
+    SCORE_THRESH: 0.1
+    EVAL_METRIC: kitti
+    NMS_CONFIG:
+      MULTI_CLASSES_NMS: false
+      NMS_TYPE: nms_gpu
+      NMS_THRESH: 0.01
+      NMS_PRE_MAXSIZE: 4096
+      NMS_POST_MAXSIZE: 500
+OPTIMIZATION:
+  BATCH_SIZE_PER_DEVICE: 1
+  NUM_EPOCHS: 60
+  OPTIMIZER: adam_onecycle
+  LR: 0.003
+  WEIGHT_DECAY: 0.01
+  MOMENTUM: 0.9
+  MOMS:
+  - 0.95
+  - 0.85
+  PCT_START: 0.4
+  DIV_FACTOR: 10
+  LR_DECAY: 0.1
+  LR_CLIP: 1.0e-07
+  LR_WARMUP: false
+  WARMUP_EPOCH: -1
+  GRAD_NORM_CLIP: 10
+  DECAY_STEP_LIST:
+  - 35
+  - 45

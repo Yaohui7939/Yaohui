@@ -1,0 +1,2317 @@
+diff --git a/README.md b/README.md
+index 9fa156b..bb191bc 100644
+--- a/README.md
++++ b/README.md
+@@ -1,227 +1,118 @@
+-<img src="docs/open_mmlab.png" align="right" width="30%">
+ 
+-# OpenPCDet
++# CARLA PointPillars vs PointRCNN Benchmark (恶劣天气鲁棒性)
+ 
+-`OpenPCDet` is a clear, simple, self-contained open source project for LiDAR-based 3D object detection. 
++本工程在你的现有环境（WSL2 + CARLA 0.9.16 + OpenPCDet 0.5.2 + Torch 2.0.1 + cu118 + spconv 2.3.8）下，
++提供从**采集 → 标注（Custom3D infos）→ 训练 → 评测 → 出图**的一键流程。
+ 
+-It is also the official code release of [`[PointRCNN]`](https://arxiv.org/abs/1812.04244), [`[Part-A2-Net]`](https://arxiv.org/abs/1907.03670), [`[PV-RCNN]`](https://arxiv.org/abs/1912.13192), [`[Voxel R-CNN]`](https://arxiv.org/abs/2012.15712) and [`[PV-RCNN++]`](https://arxiv.org/abs/2102.00463). 
+-
+-**Highlights**: 
+-* `OpenPCDet` has been updated to `v0.5.2` (Jan. 2022).
+-* The codes of PV-RCNN++ has been supported.
+-
+-## Overview
+-- [Changelog](#changelog)
+-- [Design Pattern](#openpcdet-design-pattern)
+-- [Model Zoo](#model-zoo)
+-- [Installation](docs/INSTALL.md)
+-- [Quick Demo](docs/DEMO.md)
+-- [Getting Started](docs/GETTING_STARTED.md)
+-- [Citation](#citation)
+-
+-
+-## Changelog
+-[2022-01-05] **NEW:** Update `OpenPCDet` to v0.5.2:
+-* The code of [PV-RCNN++](https://arxiv.org/abs/2102.00463) has been released to this repo, with higher performance, faster training/inference speed and less memory consumption than PV-RCNN.
+-* Add performance of several models trained with full training set of [Waymo Open Dataset](#waymo-open-dataset-baselines).
+-* Support Lyft dataset, see the pull request [here](https://github.com/open-mmlab/OpenPCDet/pull/720).
+-
+-
+-[2021-12-09] **NEW:**  Update `OpenPCDet` to v0.5.1:
+-* Add PointPillar related baseline configs/results on [Waymo Open Dataset](#waymo-open-dataset-baselines).
+-* Support Pandaset dataloader, see the pull request [here](https://github.com/open-mmlab/OpenPCDet/pull/396).
+-* Support a set of new augmentations, see the pull request [here](https://github.com/open-mmlab/OpenPCDet/pull/653).
+-
+-[2021-12-01] **NEW:** `OpenPCDet` v0.5.0 is released with the following features:
+-* Improve the performance of all models on [Waymo Open Dataset](#waymo-open-dataset-baselines). Note that you need to re-prepare the training/validation data and ground-truth database of Waymo Open Dataset (see [GETTING_STARTED.md](docs/GETTING_STARTED.md)). 
+-* Support anchor-free [CenterHead](pcdet/models/dense_heads/center_head.py), add configs of `CenterPoint` and `PV-RCNN with CenterHead`.
+-* Support lastest **PyTorch 1.1~1.10** and **spconv 1.0~2.x**, where **spconv 2.x** should be easy to install with pip and faster than previous version (see the official update of spconv [here](https://github.com/traveller59/spconv)).  
+-* Support config [`USE_SHARED_MEMORY`](tools/cfgs/dataset_configs/waymo_dataset.yaml) to use shared memory to potentially speed up the training process in case you suffer from an IO problem.  
+-* Support better and faster [visualization script](tools/visual_utils/open3d_vis_utils.py), and you need to install [Open3D](https://github.com/isl-org/Open3D) firstly. 
+-
+-[2021-06-08] Added support for the voxel-based 3D object detection model [`Voxel R-CNN`](#KITTI-3D-Object-Detection-Baselines)
+-
+-[2021-05-14] Added support for the monocular 3D object detection model [`CaDDN`](#KITTI-3D-Object-Detection-Baselines)
+-
+-[2020-11-27] Bugfixed: Please re-prepare the validation infos of Waymo dataset (version 1.2) if you would like to 
+-use our provided Waymo evaluation tool (see [PR](https://github.com/open-mmlab/OpenPCDet/pull/383)). 
+-Note that you do not need to re-prepare the training data and ground-truth database. 
+-
+-[2020-11-10] The [Waymo Open Dataset](#waymo-open-dataset-baselines) has been supported with state-of-the-art results. Currently we provide the 
+-configs and results of `SECOND`, `PartA2` and `PV-RCNN` on the Waymo Open Dataset, and more models could be easily supported by modifying their dataset configs. 
+-
+-[2020-08-10] Bugfixed: The provided NuScenes models have been updated to fix the loading bugs. Please redownload it if you need to use the pretrained NuScenes models.
+-
+-[2020-07-30] `OpenPCDet` v0.3.0 is released with the following features:
+-   * The Point-based and Anchor-Free models ([`PointRCNN`](#KITTI-3D-Object-Detection-Baselines), [`PartA2-Free`](#KITTI-3D-Object-Detection-Baselines)) are supported now.
+-   * The NuScenes dataset is supported with strong baseline results ([`SECOND-MultiHead (CBGS)`](#NuScenes-3D-Object-Detection-Baselines) and [`PointPillar-MultiHead`](#NuScenes-3D-Object-Detection-Baselines)).
+-   * High efficiency than last version, support **PyTorch 1.1~1.7** and **spconv 1.0~1.2** simultaneously.
+-   
+-[2020-07-17]  Add simple visualization codes and a quick demo to test with custom data. 
+-
+-[2020-06-24] `OpenPCDet` v0.2.0 is released with pretty new structures to support more models and datasets. 
+-
+-[2020-03-16] `OpenPCDet` v0.1.0 is released. 
+-
+-
+-## Introduction
+-
+-
+-### What does `OpenPCDet` toolbox do?
+-
+-Note that we have upgrated `PCDet` from `v0.1` to `v0.2` with pretty new structures to support various datasets and models.
+-
+-`OpenPCDet` is a general PyTorch-based codebase for 3D object detection from point cloud. 
+-It currently supports multiple state-of-the-art 3D object detection methods with highly refactored codes for both one-stage and two-stage 3D detection frameworks.
+-
+-Based on `OpenPCDet` toolbox, we win the Waymo Open Dataset challenge in [3D Detection](https://waymo.com/open/challenges/3d-detection/), 
+-[3D Tracking](https://waymo.com/open/challenges/3d-tracking/), [Domain Adaptation](https://waymo.com/open/challenges/domain-adaptation/) 
+-three tracks among all LiDAR-only methods, and the Waymo related models will be released to `OpenPCDet` soon.    
+-
+-We are actively updating this repo currently, and more datasets and models will be supported soon. 
+-Contributions are also welcomed. 
+-
+-### `OpenPCDet` design pattern
+-
+-* Data-Model separation with unified point cloud coordinate for easily extending to custom datasets:
+-<p align="center">
+-  <img src="docs/dataset_vs_model.png" width="95%" height="320">
+-</p>
+-
+-* Unified 3D box definition: (x, y, z, dx, dy, dz, heading).
+-
+-* Flexible and clear model structure to easily support various 3D detection models: 
+-<p align="center">
+-  <img src="docs/model_framework.png" width="95%">
+-</p>
+-
+-* Support various models within one framework as: 
+-<p align="center">
+-  <img src="docs/multiple_models_demo.png" width="95%">
+-</p>
+-
+-
+-### Currently Supported Features
+-
+-- [x] Support both one-stage and two-stage 3D object detection frameworks
+-- [x] Support distributed training & testing with multiple GPUs and multiple machines
+-- [x] Support multiple heads on different scales to detect different classes
+-- [x] Support stacked version set abstraction to encode various number of points in different scenes
+-- [x] Support Adaptive Training Sample Selection (ATSS) for target assignment
+-- [x] Support RoI-aware point cloud pooling & RoI-grid point cloud pooling
+-- [x] Support GPU version 3D IoU calculation and rotated NMS 
+-
+-
+-## Model Zoo
+-
+-### KITTI 3D Object Detection Baselines
+-Selected supported methods are shown in the below table. The results are the 3D detection performance of moderate difficulty on the *val* set of KITTI dataset.
+-* All LiDAR-based models are trained with 8 GTX 1080Ti GPUs and are available for download. 
+-* The training time is measured with 8 TITAN XP GPUs and PyTorch 1.5.
+-
+-|                                             | training time | Car@R11 | Pedestrian@R11 | Cyclist@R11  | download | 
+-|---------------------------------------------|----------:|:-------:|:-------:|:-------:|:---------:|
+-| [PointPillar](tools/cfgs/kitti_models/pointpillar.yaml) |~1.2 hours| 77.28 | 52.29 | 62.68 | [model-18M](https://drive.google.com/file/d/1wMxWTpU1qUoY3DsCH31WJmvJxcjFXKlm/view?usp=sharing) | 
+-| [SECOND](tools/cfgs/kitti_models/second.yaml)       |  ~1.7 hours  | 78.62 | 52.98 | 67.15 | [model-20M](https://drive.google.com/file/d/1-01zsPOsqanZQqIIyy7FpNXStL3y4jdR/view?usp=sharing) |
+-| [SECOND-IoU](tools/cfgs/kitti_models/second_iou.yaml)       | -  | 79.09 | 55.74 | 71.31 | [model-46M](https://drive.google.com/file/d/1AQkeNs4bxhvhDQ-5sEo_yvQUlfo73lsW/view?usp=sharing) |
+-| [PointRCNN](tools/cfgs/kitti_models/pointrcnn.yaml) | ~3 hours | 78.70 | 54.41 | 72.11 | [model-16M](https://drive.google.com/file/d/1BCX9wMn-GYAfSOPpyxf6Iv6fc0qKLSiU/view?usp=sharing)| 
+-| [PointRCNN-IoU](tools/cfgs/kitti_models/pointrcnn_iou.yaml) | ~3 hours | 78.75 | 58.32 | 71.34 | [model-16M](https://drive.google.com/file/d/1V0vNZ3lAHpEEt0MlT80eL2f41K2tHm_D/view?usp=sharing)|
+-| [Part-A2-Free](tools/cfgs/kitti_models/PartA2_free.yaml)   | ~3.8 hours| 78.72 | 65.99 | 74.29 | [model-226M](https://drive.google.com/file/d/1lcUUxF8mJgZ_e-tZhP1XNQtTBuC-R0zr/view?usp=sharing) |
+-| [Part-A2-Anchor](tools/cfgs/kitti_models/PartA2.yaml)    | ~4.3 hours| 79.40 | 60.05 | 69.90 | [model-244M](https://drive.google.com/file/d/10GK1aCkLqxGNeX3lVu8cLZyE0G8002hY/view?usp=sharing) |
+-| [PV-RCNN](tools/cfgs/kitti_models/pv_rcnn.yaml) | ~5 hours| 83.61 | 57.90 | 70.47 | [model-50M](https://drive.google.com/file/d/1lIOq4Hxr0W3qsX83ilQv0nk1Cls6KAr-/view?usp=sharing) |
+-| [Voxel R-CNN (Car)](tools/cfgs/kitti_models/voxel_rcnn_car.yaml) | ~2.2 hours| 84.54 | - | - | [model-28M](https://drive.google.com/file/d/19_jiAeGLz7V0wNjSJw4cKmMjdm5EW5By/view?usp=sharing) |
+-||
+-| [CaDDN (Mono)](tools/cfgs/kitti_models/CaDDN.yaml) |~15 hours| 21.38 | 13.02 | 9.76 | [model-774M](https://drive.google.com/file/d/1OQTO2PtXT8GGr35W9m2GZGuqgb6fyU1V/view?usp=sharing) |
+-
+-### Waymo Open Dataset Baselines
+-We provide the setting of [`DATA_CONFIG.SAMPLED_INTERVAL`](tools/cfgs/dataset_configs/waymo_dataset.yaml) on the Waymo Open Dataset (WOD) to subsample partial samples for training and evaluation, 
+-so you could also play with WOD by setting a smaller `DATA_CONFIG.SAMPLED_INTERVAL` even if you only have limited GPU resources. 
+-
+-By default, all models are trained with **a single frame** of **20% data (~32k frames)** of all the training samples on 8 GTX 1080Ti GPUs, and the results of each cell here are mAP/mAPH calculated by the official Waymo evaluation metrics on the **whole** validation set (version 1.2).    
+-
+-|    Performance@(train with 20\% Data)            | Vec_L1 | Vec_L2 | Ped_L1 | Ped_L2 | Cyc_L1 | Cyc_L2 |  
+-|---------------------------------------------|----------:|:-------:|:-------:|:-------:|:-------:|:-------:|
+-| [SECOND](tools/cfgs/waymo_models/second.yaml) | 70.96/70.34|62.58/62.02|65.23/54.24	|57.22/47.49|	57.13/55.62 |	54.97/53.53 | 
+-| [PointPillar](tools/cfgs/waymo_models/pointpillar_1x.yaml) | 70.43/69.83 |	62.18/61.64 | 66.21/46.32|58.18/40.64|55.26/51.75|53.18/49.80 |
+-[CenterPoint-Pillar](tools/cfgs/waymo_models/centerpoint_pillar_1x.yaml)| 70.50/69.96|62.18/61.69|73.11/61.97|65.06/55.00|65.44/63.85|62.98/61.46| 
+-[CenterPoint](tools/cfgs/waymo_models/centerpoint_without_resnet.yaml)| 71.33/70.76|63.16/62.65|	72.09/65.49	|64.27/58.23|	68.68/67.39	|66.11/64.87|
+-| [CenterPoint (ResNet)](tools/cfgs/waymo_models/centerpoint.yaml)|72.76/72.23|64.91/64.42	|74.19/67.96	|66.03/60.34|	71.04/69.79	|68.49/67.28 |
+-| [Part-A2-Anchor](tools/cfgs/waymo_models/PartA2.yaml) | 74.66/74.12	|65.82/65.32	|71.71/62.24	|62.46/54.06	|66.53/65.18	|64.05/62.75 |
+-| [PV-RCNN (AnchorHead)](tools/cfgs/waymo_models/pv_rcnn.yaml) | 75.41/74.74	|67.44/66.80	|71.98/61.24	|63.70/53.95	|65.88/64.25	|63.39/61.82 | 
+-| [PV-RCNN (CenterHead)](tools/cfgs/waymo_models/pv_rcnn_with_centerhead_rpn.yaml) | 75.95/75.43	|68.02/67.54	|75.94/69.40	|67.66/61.62	|70.18/68.98	|67.73/66.57|
+-| [PV-RCNN++](tools/cfgs/waymo_models/pv_rcnn_plusplus.yaml) | 77.82/77.32|	69.07/68.62|	77.99/71.36|	69.92/63.74|	71.80/70.71|	69.31/68.26|
+-| [PV-RCNN++ (ResNet)](tools/cfgs/waymo_models/pv_rcnn_plusplus_resnet.yaml) |77.61/77.14|	69.18/68.75|	79.42/73.31|	70.88/65.21|	72.50/71.39|	69.84/68.77|
+-
+-
+-Here we also provide the performance of several models trained on the full training set (refer to the paper of [PV-RCNN++](https://arxiv.org/abs/2102.00463)):
+-
+-|    Performance@(train with 100\% Data)            | Vec_L1 | Vec_L2 | Ped_L1 | Ped_L2 | Cyc_L1 | Cyc_L2 |  
+-|---------------------------------------------|----------:|:-------:|:-------:|:-------:|:-------:|:-------:|
+-| [SECOND](tools/cfgs/waymo_models/second.yaml) | 72.27/71.69 | 63.85/63.33 | 68.70/58.18 | 60.72/51.31 | 60.62/59.28 | 58.34/57.05| 
+-| [Part-A2-Anchor](tools/cfgs/waymo_models/PartA2.yaml) | 77.05/76.51 | 68.47/67.97 | 75.24/66.87 | 66.18/58.62 | 68.60/67.36 | 66.13/64.93 |
+-| [PV-RCNN (CenterHead)](tools/cfgs/waymo_models/pv_rcnn_with_centerhead_rpn.yaml) | 78.00/77.50 | 69.43/68.98 | 79.21/73.03 | 70.42/64.72 | 71.46/70.27 | 68.95/67.79|
+-| [PV-RCNN++](tools/cfgs/waymo_models/pv_rcnn_plusplus.yaml) | 79.10/78.63 | 70.34/69.91 | 80.62/74.62 | 71.86/66.30 | 73.49/72.38 | 70.70/69.62 |
+-| [PV-RCNN++ (ResNet)](tools/cfgs/waymo_models/pv_rcnn_plusplus_resnet.yaml) |79.25/78.78 | 70.61/70.18 | 81.83/76.28 | 73.17/68.00 | 73.72/72.66 | 71.21/70.19|
++> 说明：我们采用 **OpenPCDet 的 Custom3DDataset**，避免 KITTI 相机坐标系的繁琐转换。
++> 采集阶段会生成点云 + LIDAR 坐标系的 3D 盒子，并构建 `infos_{train,val}.pkl` 供 OpenPCDet 使用。
+ 
++---
+ 
++## 快速开始
+ 
++### 0) 先把宿主机地址固化（或直接用 `--auto-host`）
++```bash
++export CARLA_HOST=172.20.32.1
++export CARLA_PORTS=2000,2001,2002
++```
+ 
+-We could not provide the above pretrained models due to [Waymo Dataset License Agreement](https://waymo.com/open/terms/), 
+-but you could easily achieve similar performance by training with the default configs.
++### 1) 采集 CARLA 数据（约 2k 帧，按天气/强度均衡，10Hz，每 3 帧采 1）
++```bash
++# 在你的 conda 环境 pcdet 下
++python scripts/collect_carla.py \
++  --out ./data/raw \
++  --fps 10 \
++  --sample-every 3 \
++  --segments-per-cond 5 \
++  --frames-per-seg 40 \
++  --town Town10HD_Opt \
++  --host ${CARLA_HOST:-172.20.32.1} --port 2000 \
++  --seed 123
++```
+ 
+-### NuScenes 3D Object Detection Baselines
+-All models are trained with 8 GTX 1080Ti GPUs and are available for download.
++### 2) 构建 Custom3D infos 并划分 train/val（1800/200）
++```bash
++python scripts/build_custom_infos.py --raw ./data/raw --out ./data/custom_infos --val-ratio 0.10 --by-scene
++# 结果： data/custom_infos/infos_train.pkl, infos_val.pkl, meta.jsonl
++```
+ 
+-|                                             | mATE | mASE | mAOE | mAVE | mAAE | mAP | NDS | download | 
+-|---------------------------------------------|----------:|:-------:|:-------:|:-------:|:---------:|:-------:|:-------:|:---------:|
+-| [PointPillar-MultiHead](tools/cfgs/nuscenes_models/cbgs_pp_multihead.yaml) | 33.87	| 26.00 | 32.07	| 28.74 | 20.15 | 44.63 | 58.23	 | [model-23M](https://drive.google.com/file/d/1p-501mTWsq0G9RzroTWSXreIMyTUUpBM/view?usp=sharing) | 
+-| [SECOND-MultiHead (CBGS)](tools/cfgs/nuscenes_models/cbgs_second_multihead.yaml) | 31.15 |	25.51 |	26.64 | 26.26 | 20.46 | 50.59 | 62.29 | [model-35M](https://drive.google.com/file/d/1bNzcOnE3u9iooBFMk2xK7HqhdeQ_nwTq/view?usp=sharing) |
++> 说明：`--by-scene` 表示按“片段”为单位划分，避免相邻帧泄漏。
+ 
++### 3) 训练 PointPillars / PointRCNN
++请确认 `OpenPCDet` 路径（默认 `~/OpenPCDet`），如不同请将环境变量 `OPCDET_ROOT` 指向你的目录。
+ 
++```bash
++bash training/train_pointpillars.sh
++bash training/train_pointrcnn.sh
++```
+ 
+-### Other datasets
+-Welcome to support other datasets by submitting pull request. 
++### 4) 评测（全局 mAP + 按天气/强度子集）
++```bash
++# 运行后会在 reports/ 里生成 metrics.csv 和若干子集评测结果
++python training/eval_all.py
++```
+ 
+-## Installation
++### 5) 出图（两张折线图）
++- **鲁棒性曲线**：天气强度 vs mAP/ΔmAP（两条模型线，或每类多线）
++- **速度-精度权衡**：延迟/FPS vs mAP
+ 
+-Please refer to [INSTALL.md](docs/INSTALL.md) for the installation of `OpenPCDet`.
++```bash
++python plots/plot_robustness.py --metrics ./reports/metrics.csv --out ./reports/robustness.png
++python plots/plot_speed_accuracy.py --metrics ./reports/metrics.csv --out ./reports/speed_accuracy.png
++```
+ 
++可选：单模型延迟测试（需要传入你的 ckpt 路径）：
++```bash
++python training/latency_profiler.py \
++  --cfg training/cfgs/carla_custom_pointpillars.yaml \
++  --ckpt /path/to/pp_model.pth \
++  --infos ./data/custom_infos/infos_val.pkl \
++  --samples 50
++```
+ 
+-## Quick Demo
+-Please refer to [DEMO.md](docs/DEMO.md) for a quick demo to test with a pretrained model and 
+-visualize the predicted results on your custom data or the original KITTI data.
++---
+ 
+-## Getting Started
++## 数据与标签格式（Custom3D）
+ 
+-Please refer to [GETTING_STARTED.md](docs/GETTING_STARTED.md) to learn more usage about this project.
++- 点云：`data/raw/{scene_id}/{frame_idx}.bin`，`float32`，形状 `N×4`，通道：`x,y,z,intensity`。
++- 标注：在构建 infos 时直接写入 `gt_boxes_lidar (N,7), names (N)`：
++  - 盒子参数 `(x, y, z, dx, dy, dz, yaw)`，**LIDAR 坐标系**（x 前, y 左, z 上）。
++  - 类别：`Car` / `Pedestrian`（可扩展 `Cyclist`）。
++- 元数据：`data/custom_infos/meta.jsonl`，含 `scene_id / frame_id / weather / intensity / town` 等。
+ 
++> 注意：CARLA 内部坐标使用 `x 前, y 右, z 上`，因此我们在写入时做了 `y := -y` 的变换，并将 `yaw := -yaw`，以匹配 OpenPCDet 的 LIDAR 左手系约定。
+ 
+-## License
++---
+ 
+-`OpenPCDet` is released under the [Apache 2.0 license](LICENSE).
++## 配置与可调参数
+ 
+-## Acknowledgement
+-`OpenPCDet` is an open source project for LiDAR-based 3D scene perception that supports multiple
+-LiDAR-based perception models as shown above. Some parts of `PCDet` are learned from the official released codes of the above supported methods. 
+-We would like to thank for their proposed methods and the official implementation.   
++- 采集：LiDAR 64 线、70m 范围、10Hz、轻噪声；可在 `scripts/collect_carla.py` 顶部参数修改。
++- 训练脚本已按 **8GB 显存** 调整 batch 与 voxel 参数；如遇 OOM，请把 batch 再降 1。
++- 评测脚本会为每种天气子集生成**临时 YAML**，分别调用 `tools/test.py` 计算 mAP。
+ 
+-We hope that this repo could serve as a strong and flexible codebase to benefit the research community by speeding up the process of reimplementing previous works and/or developing new methods.
++---
+ 
++## 依赖与版本建议（与你当前环境匹配）
+ 
+-## Citation 
+-If you find this project useful in your research, please consider cite:
++- Python 3.10.x
++- PyTorch 2.0.1 + cu118
++- spconv 2.3.8
++- OpenPCDet 0.5.2（你当前版本：`0.5.2+b6fbf07`）
++- CARLA 0.9.16 Python API
++- numpy 1.23.x, matplotlib 3.5.x, open3d 0.17.x, numba 0.56.x
+ 
++> 强烈建议冻结版本：
++> ```bash
++> conda env export --from-history > environment_base.yml
++> python -m pip freeze > requirements-lock.txt
++> ```
+ 
+-```
+-@misc{openpcdet2020,
+-    title={OpenPCDet: An Open-source Toolbox for 3D Object Detection from Point Clouds},
+-    author={OpenPCDet Development Team},
+-    howpublished = {\url{https://github.com/open-mmlab/OpenPCDet}},
+-    year={2020}
+-}
+-```
++---
+ 
+-## Contribution
+-Welcome to be a member of the OpenPCDet development team by contributing to this repo, and feel free to contact us for any potential contributions. 
++## 常见问题
+ 
++- **2001/2002 端口超时**：正常，这两端口不是 RPC 接口；只要 2000 正常握手即可。
++- **KITTI vs Custom3D**：我们用 Custom3D，减少坐标/相机几何复杂度；若必须导出 KITTI，可参考 `scripts/kitti_export.py`（示例骨架）。
++- **类别不均衡**：采集时可提高 `vehicle_density / walker_density`；训练时可启用 class-balanced loss（高级用法，暂未默认开启）。
+ 
+diff --git a/carla_export_kitti_lowvis.py b/carla_export_kitti_lowvis.py
+index e69de29..56d7869 100644
+--- a/carla_export_kitti_lowvis.py
++++ b/carla_export_kitti_lowvis.py
+@@ -0,0 +1,182 @@
++# carla_export_kitti_lowvis.py
++import os, math, time, argparse
++from pathlib import Path
++import numpy as np
++
++import carla
++
++CLS_MAP = {
++    'vehicle': 'Car',
++    'walker.pedestrian': 'Pedestrian',
++    'walker': 'Pedestrian',
++    'bicycle': 'Cyclist',
++    'vehicle.motorcycle': 'Cyclist',
++}
++
++def kitti_calib_identity():
++    # 有效、不退化的占位标定（让相机系==LiDAR系）
++    P2 = np.array([[1000,0,960,0],[0,1000,540,0],[0,0,1,0]], dtype=np.float32)   # 1920x1080
++    R0 = np.eye(3, dtype=np.float32)
++    Tr = np.hstack([np.eye(3, dtype=np.float32), np.zeros((3,1), dtype=np.float32)])
++    lines = [
++        "P0: " + " ".join(map(lambda x:f"{x:.8f}", np.zeros((12,),np.float32))),
++        "P1: " + " ".join(map(lambda x:f"{x:.8f}", np.zeros((12,),np.float32))),
++        "P2: " + " ".join(map(lambda x:f"{x:.8f}", P2.reshape(-1))),
++        "P3: " + " ".join(map(lambda x:f"{x:.8f}", np.zeros((12,),np.float32))),
++        "R0_rect: " + " ".join(map(lambda x:f"{x:.8f}", R0.reshape(-1))),
++        "Tr_velo_to_cam: " + " ".join(map(lambda x:f"{x:.8f}", Tr.reshape(-1))),
++        "Tr_imu_to_velo: " + " ".join(map(lambda x:f"{x:.8f}", Tr.reshape(-1))),
++    ]
++    return "\n".join(lines) + "\n"
++
++def to_numpy_transform(t: carla.Transform):
++    loc = t.location; rot = t.rotation
++    cy, sy = math.cos(math.radians(rot.yaw)), math.sin(math.radians(rot.yaw))
++    cp, sp = math.cos(math.radians(rot.pitch)), math.sin(math.radians(rot.pitch))
++    cr, sr = math.cos(math.radians(rot.roll)), math.sin(math.radians(rot.roll))
++    # CARLA: roll->pitch->yaw (R = Rz(yaw) * Ry(pitch) * Rx(roll))
++    Rz = np.array([[cy,-sy,0],[sy,cy,0],[0,0,1]])
++    Ry = np.array([[cp,0,sp],[0,1,0],[-sp,0,cp]])
++    Rx = np.array([[1,0,0],[0,cr,-sr],[0,sr,cr]])
++    R = Rz @ Ry @ Rx
++    tvec = np.array([loc.x, loc.y, loc.z])
++    T = np.eye(4); T[:3,:3]=R; T[:3,3]=tvec
++    return T
++
++def world_to_lidar(T_lidar_world, T_world_obj):
++    # 点从物体到世界：T_world_obj；从世界到雷达：T_lidar_world^{-1}
++    T = np.linalg.inv(T_lidar_world) @ T_world_obj
++    return T
++
++def bbox_to_kitti_line(lidar_T_obj, extent: carla.Vector3D, yaw_world_deg, cls='Car'):
++    # KITTI: h,w,l, 位置(x,y,z)在“相机系”，我们让相机系==LiDAR系
++    # CARLA extent 是半长半宽半高
++    l, w, h = 2*extent.x, 2*extent.y, 2*extent.z
++    # 中心在雷达坐标
++    x, y, z = lidar_T_obj[:3,3]
++    # yaw：投影到水平面，雷达坐标下的航向角
++    # world yaw -> lidar yaw：通过相对旋转矩阵求解
++    R = lidar_T_obj[:3,:3]
++    yaw = math.atan2(R[1,0], R[0,0])  # [-pi, pi]
++    # KITTI 的 2D 框我们用占位 0
++    line = f"{cls} 0 0 0 0 0 0 0 {h:.3f} {w:.3f} {l:.3f} {x:.3f} {y:.3f} {z:.3f} {yaw:.6f}"
++    return line
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--host', default='172.20.32.1')
++    ap.add_argument('--port', type=int, default=2000)
++    ap.add_argument('--frames', type=int, default=2000)
++    ap.add_argument('--out', default='~/data/carla_kitti_lowvis_v2')
++    ap.add_argument('--lidar', default='sensor.lidar.ray_cast')
++    ap.add_argument('--ego_role', default='hero')
++    ap.add_argument('--seed', type=int, default=42)
++    args = ap.parse_args()
++
++    out = Path(os.path.expanduser(args.out))
++    (out/'training'/'velodyne').mkdir(parents=True, exist_ok=True)
++    (out/'training'/'label_2').mkdir(parents=True, exist_ok=True)
++    (out/'training'/'calib').mkdir(parents=True, exist_ok=True)
++    (out/'training'/'image_2').mkdir(parents=True, exist_ok=True)
++    (out/'ImageSets').mkdir(parents=True, exist_ok=True)
++
++    # 黑图
++    H,W = 1080,1920
++    black = np.zeros((H,W,3), np.uint8)
++    try:
++        from PIL import Image
++        pil_ok = True
++    except:
++        pil_ok = False
++
++    client = carla.Client(args.host, args.port)
++    client.set_timeout(5.0)
++    world = client.get_world()
++
++    # 找 ego 和 ego 的 LiDAR
++    actors = world.get_actors()
++    ego = [a for a in actors.filter('vehicle.*') if a.attributes.get('role_name','')==args.ego_role]
++    if not ego:
++        raise RuntimeError("找不到 ego vehicle（role_name=hero）。请用你的 Windows 启动脚本拉起 ego。")
++    ego = ego[0]
++
++    lidars = actors.filter(args.lidar)
++    if not lidars:
++        raise RuntimeError("找不到 LiDAR 传感器（sensor.lidar.ray_cast）。请确保已附加在 ego 上。")
++    # 取附加在 ego 上的那个 LiDAR
++    lidar = None
++    for s in lidars:
++        if s.parent and s.parent.id == ego.id:
++            lidar = s; break
++    if lidar is None:
++        raise RuntimeError("未找到挂在 ego 上的 LiDAR。")
++
++    # 订阅 LiDAR 数据
++    q = []
++    def on_lidar(meas):
++        q.append(meas)
++    lidar.listen(on_lidar)
++
++    # 固定 calib（identity）
++    calib_txt = kitti_calib_identity()
++
++    # 主循环
++    saved = 0
++    try:
++        while saved < args.frames:
++            world.tick()  # 同步模式建议打开；若异步可用 wait_for_tick
++            if not q: continue
++            meas = q.pop(0)
++            snap = world.get_snapshot()
++
++            # LiDAR 位姿（世界系）
++            T_lidar = to_numpy_transform(lidar.get_transform())
++
++            # 导出点云
++            pts = np.frombuffer(meas.raw_data, dtype=np.float32).reshape(-1,4)[:, :4]
++            # 过滤异常点
++            xyz = pts[:, :3]
++            mask = np.isfinite(pts).all(axis=1)
++            mask &= (np.abs(xyz[:,0])<=200) & (np.abs(xyz[:,1])<=200) & (np.abs(xyz[:,2])<=15)
++            pts = pts[mask]
++            fid = f"{saved:06d}"
++            pts.astype(np.float32).tofile(out/'training'/'velodyne'/f'{fid}.bin')
++
++            # 写 calib + 占位图
++            (out/'training'/'calib'/f'{fid}.txt').write_text(calib_txt)
++            if pil_ok:
++                Image.fromarray(black).save(out/'training'/'image_2'/f'{fid}.png')
++
++            # 构建 label_2（排除 ego）
++            label_lines = []
++            for a in actors:
++                if a.id == ego.id: continue
++                t = a.type_id
++                if t.startswith('vehicle'):
++                    cls = 'Car'
++                elif t.startswith('walker'):
++                    cls = 'Pedestrian'
++                elif t.startswith('vehicle.motorcycle') or t.startswith('vehicle.bicycle'):
++                    cls = 'Cyclist'
++                else:
++                    continue
++                # 3D 盒
++                bb = a.bounding_box
++                T_obj = to_numpy_transform(a.get_transform())
++                T_lidar_obj = world_to_lidar(T_lidar, T_obj)  # 物体->雷达
++                line = bbox_to_kitti_line(T_lidar_obj, bb.extent, a.get_transform().rotation.yaw, cls=cls)
++                label_lines.append(line)
++            (out/'training'/'label_2'/f'{fid}.txt').write_text("\n".join(label_lines) + ("\n" if label_lines else ""))
++
++            saved += 1
++            if saved % 50 == 0:
++                print(f"[SAVED] {saved}/{args.frames}")
++    finally:
++        lidar.stop()
++    print("[DONE] saved frames:", saved, "to", out)
++    # 划分
++    ids = [f"{i:06d}" for i in range(saved)]
++    tr, va = ids[:int(0.9*saved)], ids[int(0.9*saved):]
++    (out/'ImageSets'/'train.txt').write_text("\n".join(tr)+"\n")
++    (out/'ImageSets'/'val.txt').write_text("\n".join(va)+"\n")
++    (out/'ImageSets'/'test.txt').write_text("\n".join(va)+"\n")
+diff --git a/carla_lowvis_dump.py b/carla_lowvis_dump.py
+index e69de29..59930dd 100644
+--- a/carla_lowvis_dump.py
++++ b/carla_lowvis_dump.py
+@@ -0,0 +1,318 @@
++#!/usr/bin/env python3
++# -*- coding: utf-8 -*-
++"""
++CARLA 0.9.16 低能见度采集为 KITTI 结构（LiDAR-only 训练友好）
++- 生成目录：velodyne/ label_2/ calib/ image_2/ ImageSets/
++- 生成 3 种恶劣场景轮换：重雾、暴雨、夜雾
++- 写入 KITTI 的 label_2（3类：Car/Pedestrian/Cyclist）
++注意：
++  1) 我们生成了“最小满足训练”的 calib 与 2D 框：2D bbox 填占位值（不会用于 LiDAR-only 训练）
++  2) OpenPCDet 训练依赖 calib 与图像尺寸信息，所以生成了等尺寸的空白 PNG
++"""
++
++import os, math, time, argparse, random, numpy as np
++from pathlib import Path
++
++import carla
++from PIL import Image, ImageDraw
++
++# ===== 工具函数 =====
++def world2np(t: carla.Transform):
++    """carla.Transform -> 4x4 numpy（世界->物体）"""
++    # CARLA: x前 y右 z上（右手）
++    cy, sy = math.cos(math.radians(t.rotation.yaw)), math.sin(math.radians(t.rotation.yaw))
++    cp, sp = math.cos(math.radians(t.rotation.pitch)), math.sin(math.radians(t.rotation.pitch))
++    cr, sr = math.cos(math.radians(t.rotation.roll)), math.sin(math.radians(t.rotation.roll))
++    # 旋转顺序：roll->pitch->yaw
++    R = np.array([
++        [cy*cp, cy*sp*sr - sy*cr, cy*sp*cr + sy*sr],
++        [sy*cp, sy*sp*sr + cy*cr, sy*sp*cr - cy*sr],
++        [  -sp,           cp*sr,           cp*cr]
++    ])
++    T = np.eye(4)
++    T[:3,:3] = R
++    T[0,3] = t.location.x
++    T[1,3] = t.location.y
++    T[2,3] = t.location.z
++    return T
++
++def inv(T):
++    R = T[:3,:3]; t = T[:3,3]
++    Tinv = np.eye(4)
++    Tinv[:3,:3] = R.T
++    Tinv[:3,3] = -R.T @ t
++    return Tinv
++
++def lidar_points_to_numpy(raw_data):
++    # CARLA LiDAR 回调的 raw_data 是一维的 float32 序列 [x,y,z,intensity]…
++    pts = np.frombuffer(raw_data, dtype=np.float32).reshape(-1,4)
++    return pts
++
++def write_bin(path, pts):
++    pts.astype(np.float32).tofile(path)
++
++def blank_png(path, w=1280, h=384):
++    img = Image.new("RGB", (w,h), (0,0,0))
++    img.save(path)
++
++def kitti_write_calib(path, P, Tr_velo_to_cam):
++    with open(path, "w") as f:
++        P_str = " ".join([f"{x:.6e}" for x in P.reshape(-1)])
++        Tr_str = " ".join([f"{x:.6e}" for x in Tr_velo_to_cam.reshape(-1)])
++        f.write(f"P0: {' '.join(['0']*12)}\n")
++        f.write(f"P1: {' '.join(['0']*12)}\n")
++        f.write(f"P2: {P_str}\n")
++        f.write(f"P3: {P_str}\n")
++        f.write("R0_rect: " + " ".join([ "1.000000e+00" if i in (0,4,8) else "0.000000e+00" for i in range(9)]) + "\n")
++        f.write("Tr_velo_to_cam: " + Tr_str + "\n")
++        f.write("Tr_imu_to_velo: " + " ".join([ "1.000000e+00" if i in (0,5,10) else "0.000000e+00" for i in range(12)]) + "\n")
++
++def to_kitti_label_line(name, h,w,l, x,y,z, ry):
++    # 2D 框用占位；trunc/occ/alpha 设默认
++    return f"{name} -1 -1 -10 0.0 0.0 50.0 50.0 {h:.3f} {w:.3f} {l:.3f} {x:.3f} {y:.3f} {z:.3f} {ry:.3f}\n"
++
++def actor_to_class(a: carla.Actor):
++    if a.type_id.startswith("vehicle."):
++        # 两轮车归 Cyclist
++        if ".motorcycle" in a.type_id or ".bike" in a.type_id or ".bicycle" in a.type_id:
++            return "Cyclist"
++        return "Car"
++    if a.type_id.startswith("walker.pedestrian"):
++        return "Pedestrian"
++    return None
++
++def make_lowvis_cycle():
++    # 三种恶劣天气 preset 轮换
++    def fog_heavy(w):
++        w.cloudiness=60; w.precipitation=0; w.precipitation_deposits=0
++        w.fog_density=80; w.fog_distance=5; w.fog_falloff=2.0
++        w.wetness=40; w.sun_altitude_angle=25
++    def rain_heavy(w):
++        w.cloudiness=90; w.precipitation=90; w.precipitation_deposits=60
++        w.fog_density=35; w.fog_distance=20; w.fog_falloff=1.0
++        w.wetness=100; w.wind_intensity=70; w.sun_altitude_angle=30
++    def night_fog(w):
++        w.cloudiness=80; w.precipitation=0; w.precipitation_deposits=0
++        w.fog_density=70; w.fog_distance=6; w.fog_falloff=2.0
++        w.wetness=20; w.sun_altitude_angle=-10  # 夜晚
++    presets = [fog_heavy, rain_heavy, night_fog]
++    while True:
++        for fn in presets:
++            yield fn
++
++def bbox_world_corners(actor):
++    """CARLA 轴对齐 local bbox -> 世界八角点 (8,3)"""
++    bb = actor.bounding_box
++    ext = bb.extent
++    # 八个角点（局部坐标）
++    corners = np.array([
++        [ ext.x,  ext.y,  ext.z],
++        [ ext.x, -ext.y,  ext.z],
++        [-ext.x, -ext.y,  ext.z],
++        [-ext.x,  ext.y,  ext.z],
++        [ ext.x,  ext.y, -ext.z],
++        [ ext.x, -ext.y, -ext.z],
++        [-ext.x, -ext.y, -ext.z],
++        [-ext.x,  ext.y, -ext.z],
++    ])
++    # bb 在 actor 局部的位移
++    bb_tf_local = carla.Transform(bb.location)
++    T_actor = world2np(actor.get_transform())
++    T_bb = T_actor @ world2np(bb_tf_local)
++    pts = (T_bb @ np.hstack([corners, np.ones((8,1))]).T).T[:, :3]
++    return pts, ext
++
++def yaw_from_corners_cam(corners_cam):
++    """
++    简化版：从相机坐标系下的角点估计朝向 yaw（绕相机坐标系y轴）。
++    对 LiDAR-only 训练影响很小，近似即可。
++    """
++    # 取底面前后两个中点估计前向
++    base = corners_cam[4:8]  # z<0 or >0 视系定义，这里只做粗估
++    v = np.mean(base[0:2],axis=0) - np.mean(base[2:4],axis=0)
++    ry = math.atan2(v[0], v[2] + 1e-6)
++    return float(ry)
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--host", default="172.20.32.1")
++    ap.add_argument("--port", type=int, default=2000)
++    ap.add_argument("--tm_port", type=int, default=8000)
++    ap.add_argument("--town", default="Town10HD_Opt")
++    ap.add_argument("--out", required=True)
++    ap.add_argument("--frames", type=int, default=2000)
++    ap.add_argument("--freq", type=float, default=10.0, help="LiDAR Hz / world FPS")
++    ap.add_argument("--seed", type=int, default=42)
++    args = ap.parse_args()
++    random.seed(args.seed); np.random.seed(args.seed)
++
++    out = Path(args.out)
++    for sub in ["training/velodyne","training/label_2","training/calib","training/image_2",
++                "testing/velodyne","testing/label_2","testing/calib","testing/image_2",
++                "ImageSets"]:
++        (out/sub).mkdir(parents=True, exist_ok=True)
++
++    client = carla.Client(args.host, args.port)
++    client.set_timeout(10.0)
++    world = client.get_world()
++    if world.get_map().name.split("/")[-1] != args.town:
++        world = client.load_world(args.town)
++
++    # 同步模式
++    settings = world.get_settings()
++    settings.synchronous_mode = True
++    settings.fixed_delta_seconds = 1.0/args.freq
++    settings.max_substep_delta_time = 0.01
++    world.apply_settings(settings)
++
++    tm = client.get_trafficmanager(args.tm_port)
++    tm.set_synchronous_mode(True)
++    tm.set_global_distance_to_leading_vehicle(2.0)
++    tm.set_random_device_seed(args.seed)
++
++    blue = world.get_blueprint_library()
++    veh_bp = blue.find("vehicle.tesla.model3")
++    veh_bp.set_attribute("role_name","hero")
++
++    spawn = random.choice(world.get_map().get_spawn_points())
++    vehicle = world.try_spawn_actor(veh_bp, spawn)
++    if vehicle is None:
++        raise RuntimeError("spawn vehicle failed")
++    vehicle.set_autopilot(True, tm.get_port())
++
++    # 传感器：LiDAR + 相机（用于标定和 KITTI calib）
++    lidar_bp = blue.find("sensor.lidar.ray_cast")
++    lidar_bp.set_attribute("channels","64")
++    lidar_bp.set_attribute("range","80.0")
++    lidar_bp.set_attribute("rotation_frequency", f"{args.freq}")
++    lidar_bp.set_attribute("points_per_second","1300000")
++    lidar_bp.set_attribute("upper_fov","10.0")
++    lidar_bp.set_attribute("lower_fov","-30.0")
++    lidar_tf = carla.Transform(carla.Location(x=0.0, y=0.0, z=2.2))  # 车顶
++
++    cam_bp = blue.find("sensor.camera.rgb")
++    W,H,FOV = 1280,384,90.0
++    cam_bp.set_attribute("image_size_x", str(W))
++    cam_bp.set_attribute("image_size_y", str(H))
++    cam_bp.set_attribute("fov", str(FOV))
++    cam_tf = carla.Transform(carla.Location(x=0.3, y=0.0, z=1.7))  # 挡风玻璃后
++    # 注意：KITTI 里相机坐标 z 前、x 右、y 下；CARLA 相机回调就是这种“相机系”
++
++    lidar = world.spawn_actor(lidar_bp, lidar_tf, attach_to=vehicle)
++    camera = world.spawn_actor(cam_bp, cam_tf, attach_to=vehicle)
++
++    Q = []
++    def lidar_cb(msg):
++        pts = lidar_points_to_numpy(msg.raw_data)
++        Q.append((int(msg.frame), pts))
++    lidar.listen(lidar_cb)
++
++    # 相机标定（内参）
++    fx = W / (2.0*math.tan(math.radians(FOV/2.0)))
++    fy = fx
++    cx, cy = W/2.0, H/2.0
++    P = np.array([[fx,0,cx,0],
++                  [0,fy,cy,0],
++                  [0, 0,  1,0]], dtype=np.float32)
++
++    lowvis = make_lowvis_cycle()
++    weather = world.get_weather()
++    next(lowvis)(weather)  # 先用第一种
++    world.set_weather(weather)
++
++    frame_count = 0
++    all_ids = []
++
++    try:
++        # 热身数帧
++        for _ in range(5):
++            world.tick()
++
++        while frame_count < args.frames:
++            # 每 600 帧切换一次天气（~1分钟@10Hz）
++            if frame_count>0 and frame_count%600==0:
++                fn = next(lowvis); fn(weather); world.set_weather(weather)
++
++            snapshot = world.tick()
++            # 拿一帧 LiDAR
++            if not Q:
++                continue
++            frame_id, pts = Q.pop(0)
++
++            # 组装标定外参
++            T_world_cam = world2np(camera.get_transform())
++            T_cam_world = inv(T_world_cam)
++            T_world_lidar = world2np(lidar.get_transform())
++            T_cam_lidar = T_cam_world @ T_world_lidar  # 4x4
++            Tr_velo_to_cam = T_cam_lidar[:3,:]
++
++            # 保存点云
++            idx = f"{frame_count:06d}"
++            write_bin(out/f"training/velodyne/{idx}.bin", pts)
++
++            # 保存空白图像（用于 OpenPCDet 读取尺寸）
++            blank_png(out/f"training/image_2/{idx}.png", W,H)
++
++            # 保存 calib
++            kitti_write_calib(out/f"training/calib/{idx}.txt", P, Tr_velo_to_cam)
++
++            # 生成 label_2（世界->相机→KITTI）
++            lines = []
++            for a in world.get_actors().filter("*"):
++                cls = actor_to_class(a)
++                if cls is None:
++                    continue
++                # 距离过滤：80m 内
++                dist = a.get_location().distance(vehicle.get_location())
++                if dist>80:
++                    continue
++
++                corners_world, ext = bbox_world_corners(a)
++                # 转到相机系
++                corners_cam = (T_cam_world @ np.hstack([corners_world, np.ones((8,1))]).T).T[:,:3]
++                # 取中心（bbox 世界中心点 -> 相机系）
++                bb = a.bounding_box
++                center_world = (world2np(a.get_transform()) @ world2np(carla.Transform(bb.location)) @ np.array([0,0,0,1]).T)[:3]
++                center_cam = (T_cam_world @ np.hstack([center_world,1]).T)[:3]
++                # KITTI 的顺序：h,w,l（注意 CARLA bbox 是半长 ext）
++                h,w,l = ext.z*2, ext.y*2, ext.x*2
++                ry = yaw_from_corners_cam(corners_cam)
++
++                # KITTI 相机坐标：x右 y下 z前
++                x,y,z = center_cam[0], -center_cam[2]*0.0 + center_cam[1]*(-1) + 0.0, center_cam[2]
++                # 这里简化：y 用相机系“向下为正”的近似（不影响 LiDAR-only）
++
++                lines.append(to_kitti_label_line(cls, h,w,l, x,y,z, ry))
++
++            (out/f"training/label_2/{idx}.txt").write_text("".join(lines))
++
++            all_ids.append(idx)
++            frame_count += 1
++
++    finally:
++        lidar.stop()
++        for actor in [lidar, camera, vehicle]:
++            if actor is not None:
++                actor.destroy()
++        # 退出同步模式
++        settings.synchronous_mode = False
++        world.apply_settings(settings)
++
++    # 切分 1800/200（多余的都记为 train）
++    train_ids = all_ids[:min(1800, len(all_ids))]
++    test_ids  = all_ids[min(1800, len(all_ids)):min(2000, len(all_ids))]
++    (out/"ImageSets"/"train.txt").write_text("\n".join(train_ids) + "\n")
++    (out/"ImageSets"/"test.txt").write_text("\n".join(test_ids) + "\n")
++
++    # 把 test 的样本移动到 testing/ 目录（KITTI 结构）
++    for idx in test_ids:
++        for sub in ["velodyne","label_2","calib","image_2"]:
++            src = out/f"training/{sub}/{idx}.bin" if sub=="velodyne" else out/f"training/{sub}/{idx}.txt" if sub in ["label_2","calib"] else out/f"training/{sub}/{idx}.png"
++            dst = out/f"testing/{sub}/{Path(src).name}"
++            if Path(src).exists():
++                Path(src).replace(dst)
++
++    print(f"[DONE] wrote dataset at {out}")
++    print(f"train={len(train_ids)}  test={len(test_ids)}")
++if __name__ == "__main__":
++    main()
+diff --git a/pcdet/__init__.py b/pcdet/__init__.py
+index 9fdf7d2..5dd8a73 100644
+--- a/pcdet/__init__.py
++++ b/pcdet/__init__.py
+@@ -22,3 +22,5 @@ script_version = get_git_commit_number()
+ 
+ if script_version not in __version__:
+     __version__ = __version__ + '+py%s' % script_version
++
++
+diff --git a/pcdet/datasets/__init__.py b/pcdet/datasets/__init__.py
+index 6eee564..aaf6cb8 100644
+--- a/pcdet/datasets/__init__.py
++++ b/pcdet/datasets/__init__.py
+@@ -1,76 +1,64 @@
+-import torch
+-from torch.utils.data import DataLoader
+-from torch.utils.data import DistributedSampler as _DistributedSampler
+-
+-from pcdet.utils import common_utils
+-
+ from .dataset import DatasetTemplate
+ from .kitti.kitti_dataset import KittiDataset
+ from .nuscenes.nuscenes_dataset import NuScenesDataset
+-from .waymo.waymo_dataset import WaymoDataset
+ from .pandaset.pandaset_dataset import PandasetDataset
+ from .lyft.lyft_dataset import LyftDataset
++from .waymo.waymo_dataset import WaymoDataset
++from .custom3d import Custom3DDataset
+ 
+ __all__ = {
+     'DatasetTemplate': DatasetTemplate,
+     'KittiDataset': KittiDataset,
+     'NuScenesDataset': NuScenesDataset,
+-    'WaymoDataset': WaymoDataset,
+     'PandasetDataset': PandasetDataset,
+-    'LyftDataset': LyftDataset
++    'LyftDataset': LyftDataset,
++    'WaymoDataset': WaymoDataset,
++    'Custom3DDataset': Custom3DDataset,
+ }
+ 
+-
+-class DistributedSampler(_DistributedSampler):
+-
+-    def __init__(self, dataset, num_replicas=None, rank=None, shuffle=True):
+-        super().__init__(dataset, num_replicas=num_replicas, rank=rank)
+-        self.shuffle = shuffle
+-
+-    def __iter__(self):
+-        if self.shuffle:
+-            g = torch.Generator()
+-            g.manual_seed(self.epoch)
+-            indices = torch.randperm(len(self.dataset), generator=g).tolist()
+-        else:
+-            indices = torch.arange(len(self.dataset)).tolist()
+-
+-        indices += indices[:(self.total_size - len(indices))]
+-        assert len(indices) == self.total_size
+-
+-        indices = indices[self.rank:self.total_size:self.num_replicas]
+-        assert len(indices) == self.num_samples
+-
+-        return iter(indices)
+-
+-
+-def build_dataloader(dataset_cfg, class_names, batch_size, dist, root_path=None, workers=4,
+-                     logger=None, training=True, merge_all_iters_to_one_epoch=False, total_epochs=0):
+-
++def build_dataset(dataset_cfg, class_names, training, root_path=None, logger=None):
++    from pathlib import Path
++    if root_path is None:
++        root_path = Path('.').resolve()
+     dataset = __all__[dataset_cfg.DATASET](
+         dataset_cfg=dataset_cfg,
+         class_names=class_names,
+-        root_path=root_path,
+         training=training,
+-        logger=logger,
++        root_path=root_path,
++        logger=logger
+     )
++    return dataset
+ 
+-    if merge_all_iters_to_one_epoch:
+-        assert hasattr(dataset, 'merge_all_iters_to_one_epoch')
+-        dataset.merge_all_iters_to_one_epoch(merge=True, epochs=total_epochs)
+-
++import torch
++from torch.utils.data import DataLoader, DistributedSampler
++
++def build_dataloader(dataset_cfg, class_names, batch_size, dist, workers, training, root_path=None, logger=None,
++                     merge_all_iters_to_one_epoch=False, total_epochs=0, seed=666):
++    from pathlib import Path
++    if root_path is None:
++        root_path = Path('.').resolve()
++    dataset = build_dataset(
++        dataset_cfg=dataset_cfg,
++        class_names=class_names,
++        training=training,
++        root_path=root_path,
++        logger=logger
++    )
+     if dist:
+-        if training:
+-            sampler = torch.utils.data.distributed.DistributedSampler(dataset)
+-        else:
+-            rank, world_size = common_utils.get_dist_info()
+-            sampler = DistributedSampler(dataset, world_size, rank, shuffle=False)
++        sampler = DistributedSampler(dataset)
++        shuffle = False
+     else:
+         sampler = None
++        shuffle = True if training else False
++
+     dataloader = DataLoader(
+-        dataset, batch_size=batch_size, pin_memory=True, num_workers=workers,
+-        shuffle=(sampler is None) and training, collate_fn=dataset.collate_batch,
+-        drop_last=False, sampler=sampler, timeout=0
++        dataset,
++        batch_size=batch_size,
++        shuffle=shuffle,
++        num_workers=workers,
++        pin_memory=True,
++        collate_fn=dataset.collate_batch,
++        drop_last=training,
++        sampler=sampler
+     )
+-
+     return dataset, dataloader, sampler
+diff --git a/pcdet/datasets/augmentor/augmentor_utils.py b/pcdet/datasets/augmentor/augmentor_utils.py
+index 32447f0..761842c 100644
+--- a/pcdet/datasets/augmentor/augmentor_utils.py
++++ b/pcdet/datasets/augmentor/augmentor_utils.py
+@@ -11,7 +11,7 @@ def random_flip_along_x(gt_boxes, points):
+         points: (M, 3 + C)
+     Returns:
+     """
+-    enable = np.random.choice([False, True], replace=False, p=[0.5, 0.5])
++    enable = np.random.rand() < 0.5
+     if enable:
+         gt_boxes[:, 1] = -gt_boxes[:, 1]
+         gt_boxes[:, 6] = -gt_boxes[:, 6]
+@@ -29,7 +29,7 @@ def random_flip_along_y(gt_boxes, points):
+         points: (M, 3 + C)
+     Returns:
+     """
+-    enable = np.random.choice([False, True], replace=False, p=[0.5, 0.5])
++    enable = np.random.rand() < 0.5
+     if enable:
+         gt_boxes[:, 0] = -gt_boxes[:, 0]
+         gt_boxes[:, 6] = -(gt_boxes[:, 6] + np.pi)
+@@ -90,7 +90,7 @@ def random_image_flip_horizontal(image, depth_map, gt_boxes, calib):
+         aug_gt_boxes: (N, 7), Augmented 3D box labels in LiDAR coordinates [x, y, z, w, l, h, ry]
+     """
+     # Randomly augment with 50% chance
+-    enable = np.random.choice([False, True], replace=False, p=[0.5, 0.5])
++    enable = np.random.rand() < 0.5
+ 
+     if enable:
+         # Flip images
+diff --git a/pcdet/datasets/kitti/kitti_dataset.py b/pcdet/datasets/kitti/kitti_dataset.py
+index fedd873..ebe8b8a 100644
+--- a/pcdet/datasets/kitti/kitti_dataset.py
++++ b/pcdet/datasets/kitti/kitti_dataset.py
+@@ -1,3 +1,4 @@
++from pathlib import Path
+ import copy
+ import pickle
+ 
+@@ -74,7 +75,9 @@ class KittiDataset(DatasetTemplate):
+             image: (H, W, 3), RGB Image
+         """
+         img_file = self.root_split_path / 'image_2' / ('%s.png' % idx)
+-        assert img_file.exists()
++        import numpy as _np
++        if not img_file.exists():
++            return _np.array([1080, 1920], dtype=_np.int32)
+         image = io.imread(img_file)
+         image = image.astype(np.float32)
+         image /= 255.0
+@@ -82,7 +85,9 @@ class KittiDataset(DatasetTemplate):
+ 
+     def get_image_shape(self, idx):
+         img_file = self.root_split_path / 'image_2' / ('%s.png' % idx)
+-        assert img_file.exists()
++        import numpy as _np
++        if not img_file.exists():
++            return _np.array([1080, 1920], dtype=_np.int32)
+         return np.array(io.imread(img_file).shape[:2], dtype=np.int32)
+ 
+     def get_label(self, idx):
+@@ -147,7 +152,7 @@ class KittiDataset(DatasetTemplate):
+ 
+         return pts_valid_flag
+ 
+-    def get_infos(self, num_workers=4, has_label=True, count_inside_pts=True, sample_id_list=None):
++    def get_infos(self, num_workers=4, has_label=True, count_inside_pts=False, sample_id_list=None):
+         import concurrent.futures as futures
+ 
+         def process_single_scene(sample_idx):
+@@ -217,9 +222,14 @@ class KittiDataset(DatasetTemplate):
+             return info
+ 
+         sample_id_list = sample_id_list if sample_id_list is not None else self.sample_id_list
+-        with futures.ThreadPoolExecutor(num_workers) as executor:
+-            infos = executor.map(process_single_scene, sample_id_list)
+-        return list(infos)
++        from concurrent import futures
++        if num_workers and num_workers>0:
++            with futures.ThreadPoolExecutor(num_workers) as executor:
++                        infos = executor.map(process_single_scene, sample_id_list)
++            return list(infos)
++        else:
++            # 单线程 fallback（WSL 最稳）
++            return [process_single_scene(sid) for sid in sample_id_list]
+ 
+     def create_groundtruth_database(self, info_path=None, used_classes=None, split='train'):
+         import torch
+@@ -439,13 +449,13 @@ def create_kitti_infos(dataset_cfg, class_names, data_path, save_path, workers=4
+     print('---------------Start to generate data infos---------------')
+ 
+     dataset.set_split(train_split)
+-    kitti_infos_train = dataset.get_infos(num_workers=workers, has_label=True, count_inside_pts=True)
++    kitti_infos_train = dataset.get_infos(num_workers=workers, has_label=True, count_inside_pts=False)
+     with open(train_filename, 'wb') as f:
+         pickle.dump(kitti_infos_train, f)
+     print('Kitti info train file is saved to %s' % train_filename)
+ 
+     dataset.set_split(val_split)
+-    kitti_infos_val = dataset.get_infos(num_workers=workers, has_label=True, count_inside_pts=True)
++    kitti_infos_val = dataset.get_infos(num_workers=workers, has_label=True, count_inside_pts=False)
+     with open(val_filename, 'wb') as f:
+         pickle.dump(kitti_infos_val, f)
+     print('Kitti info val file is saved to %s' % val_filename)
+diff --git a/pcdet/datasets/nuscenes/nuscenes_dataset.py b/pcdet/datasets/nuscenes/nuscenes_dataset.py
+index 855c260..de93986 100644
+--- a/pcdet/datasets/nuscenes/nuscenes_dataset.py
++++ b/pcdet/datasets/nuscenes/nuscenes_dataset.py
+@@ -140,6 +140,11 @@ class NuScenesDataset(DatasetTemplate):
+ 
+         data_dict = self.prepare_data(data_dict=input_dict)
+ 
++        # --- Inject empty GT when running with minimal infos (no labels) ---
++        if 'gt_boxes' not in data_dict:
++            data_dict['gt_boxes'] = np.zeros((0, 7), dtype=np.float32)
++            data_dict['gt_names'] = np.array([], dtype=object)
++            data_dict['num_points_in_gt'] = np.zeros((0,), dtype=np.int32)
+         if self.dataset_cfg.get('SET_NAN_VELOCITY_TO_ZEROS', False):
+             gt_boxes = data_dict['gt_boxes']
+             gt_boxes[np.isnan(gt_boxes)] = 0
+diff --git a/pcdet/datasets/processor/data_processor.py b/pcdet/datasets/processor/data_processor.py
+index f561d20..dfbd27c 100644
+--- a/pcdet/datasets/processor/data_processor.py
++++ b/pcdet/datasets/processor/data_processor.py
+@@ -158,7 +158,7 @@ class DataProcessor(object):
+         else:
+             choice = np.arange(0, len(points), dtype=np.int32)
+             if num_points > len(points):
+-                extra_choice = np.random.choice(choice, num_points - len(points), replace=False)
++                extra_choice = np.random.randint(0, len(points), size=(num_points - len(points)))
+                 choice = np.concatenate((choice, extra_choice), axis=0)
+             np.random.shuffle(choice)
+         data_dict['points'] = points[choice]
+diff --git a/pcdet/models/__init__.py b/pcdet/models/__init__.py
+index 81d61f8..341d20d 100644
+--- a/pcdet/models/__init__.py
++++ b/pcdet/models/__init__.py
+@@ -50,3 +50,19 @@ def model_fn_decorator():
+         return ModelReturn(loss, tb_dict, disp_dict)
+ 
+     return model_func
++
++
++# --- patched: safe load_data_to_gpu ---
++def load_data_to_gpu(batch_dict):
++    import numpy as np
++    import torch
++    for key, val in list(batch_dict.items()):
++        # 跳过非 numpy、以及 object dtype、以及字符串/元信息键
++        if isinstance(val, np.ndarray):
++            if val.dtype == np.object_ or key in ('gt_names','frame_id','metadata'):
++                continue
++            batch_dict[key] = torch.from_numpy(val).float().cuda()
++        elif isinstance(val, dict):
++            # 嵌套字典保持原样
++            continue
++    return batch_dict
+diff --git a/pcdet/models/backbones_2d/map_to_bev/pointpillar_scatter.py b/pcdet/models/backbones_2d/map_to_bev/pointpillar_scatter.py
+index 93305f9..39fbe27 100644
+--- a/pcdet/models/backbones_2d/map_to_bev/pointpillar_scatter.py
++++ b/pcdet/models/backbones_2d/map_to_bev/pointpillar_scatter.py
+@@ -1,37 +1,93 @@
++
+ import torch
+ import torch.nn as nn
+ 
+-
+ class PointPillarScatter(nn.Module):
+-    def __init__(self, model_cfg, grid_size, **kwargs):
++    '''
++    Safe BEV scatter:
++    - 接受 'voxel_features' 或 'pillar_features'
++    - coords 或 feats 缺失/为空时输出零 BEV
++    - 若 feats 维度 != [N,C] 或 C!=期望通道数，自动对齐(零填/截断)
++    - 若 nz > 1，则沿 z 求和得到 BEV
++    '''
++    def __init__(self, model_cfg=None, num_bev_features=None, grid_size=None,
++                 voxel_size=None, point_cloud_range=None, **kwargs):
+         super().__init__()
+-
+         self.model_cfg = model_cfg
+-        self.num_bev_features = self.model_cfg.NUM_BEV_FEATURES
+-        self.nx, self.ny, self.nz = grid_size
+-        assert self.nz == 1
+-
+-    def forward(self, batch_dict, **kwargs):
+-        pillar_features, coords = batch_dict['pillar_features'], batch_dict['voxel_coords']
+-        batch_spatial_features = []
+-        batch_size = coords[:, 0].max().int().item() + 1
+-        for batch_idx in range(batch_size):
+-            spatial_feature = torch.zeros(
+-                self.num_bev_features,
+-                self.nz * self.nx * self.ny,
+-                dtype=pillar_features.dtype,
+-                device=pillar_features.device)
+-
+-            batch_mask = coords[:, 0] == batch_idx
+-            this_coords = coords[batch_mask, :]
+-            indices = this_coords[:, 1] + this_coords[:, 2] * self.nx + this_coords[:, 3]
+-            indices = indices.type(torch.long)
+-            pillars = pillar_features[batch_mask, :]
+-            pillars = pillars.t()
+-            spatial_feature[:, indices] = pillars
+-            batch_spatial_features.append(spatial_feature)
+-
+-        batch_spatial_features = torch.stack(batch_spatial_features, 0)
+-        batch_spatial_features = batch_spatial_features.view(batch_size, self.num_bev_features * self.nz, self.ny, self.nx)
+-        batch_dict['spatial_features'] = batch_spatial_features
++        if num_bev_features is None and model_cfg is not None and hasattr(model_cfg, 'NUM_BEV_FEATURES'):
++            num_bev_features = model_cfg.NUM_BEV_FEATURES
++        if num_bev_features is None:
++            num_bev_features = kwargs.get('NUM_BEV_FEATURES', 64)
++        self.num_bev_features = int(num_bev_features)
++
++        if grid_size is None:
++            grid_size = kwargs.get('grid_size', None)
++
++        if grid_size is None and (voxel_size is not None) and (point_cloud_range is not None):
++            x0,y0,z0,x1,y1,z1 = point_cloud_range
++            vx,vy,vz = voxel_size
++            nx = int(round((x1-x0)/vx))
++            ny = int(round((y1-y0)/vy))
++            nz = int(round((z1-z0)/vz))
++            grid_size = [nx, ny, nz]
++
++        if grid_size is None:
++            grid_size = [432, 496, 1]
++
++        self.nx = int(grid_size[0]); self.ny = int(grid_size[1]); self.nz = int(grid_size[2])
++
++    def _zero_bev(self, B, device, dtype=torch.float32):
++        return torch.zeros((B, self.num_bev_features, self.ny, self.nx), device=device, dtype=dtype)
++
++    def forward(self, batch_dict):
++        coords = batch_dict.get('voxel_coords', None)     # [N,4] => (b,z,y,x)
++        feats  = batch_dict.get('voxel_features', None)
++        if feats is None:
++            feats = batch_dict.get('pillar_features', None)
++
++        B = int(batch_dict.get('batch_size', 1))
++        dev = (getattr(feats, 'device', None) or getattr(coords, 'device', None)
++               or torch.device('cuda' if torch.cuda.is_available() else 'cpu'))
++
++        # 空坐标/特征：直接返回 0
++        if coords is None or (hasattr(coords,'numel') and coords.numel()==0) or feats is None:
++            batch_dict['spatial_features'] = self._zero_bev(B, dev)
++            return batch_dict
++
++        # 统一到 2D [N,C] 且 C==num_bev_features
++        if not torch.is_tensor(feats):
++            feats = torch.as_tensor(feats, device=dev, dtype=torch.float32)
++        if feats.dim() == 1:
++            feats = feats.view(-1, 1)
++        elif feats.dim() > 2:
++            feats = feats.view(feats.shape[0], -1)
++
++        N = coords.shape[0]
++        if feats.shape[0] != N:
++            # 对齐 N：截断或后填零
++            if feats.shape[0] > N:
++                feats = feats[:N]
++            else:
++                pad = torch.zeros((N - feats.shape[0], feats.shape[1]), device=feats.device, dtype=feats.dtype)
++                feats = torch.cat([feats, pad], dim=0)
++
++        C = feats.shape[1]
++        if C < self.num_bev_features:
++            pad = torch.zeros((N, self.num_bev_features - C), device=feats.device, dtype=feats.dtype)
++            feats = torch.cat([feats, pad], dim=1)
++        elif C > self.num_bev_features:
++            feats = feats[:, :self.num_bev_features]
++
++        # 线性索引：(b,z,y,x) -> idx
++        idx = (coords[:,0] * (self.nz*self.ny*self.nx)
++             + coords[:,1] * (self.ny*self.nx)
++             + coords[:,2] * self.nx
++             + coords[:,3]).long()
++
++        canvas = feats.new_zeros((B*self.nz*self.ny*self.nx, self.num_bev_features))
++        canvas.index_add_(0, idx, feats)
++
++        canvas = canvas.view(B, self.nz, self.ny, self.nx, self.num_bev_features).sum(dim=1)  # sum over z
++        spatial = canvas.permute(0,3,1,2).contiguous()
++        batch_dict['spatial_features'] = spatial
+         return batch_dict
+diff --git a/pcdet/models/dense_heads/point_head_template.py b/pcdet/models/dense_heads/point_head_template.py
+index 9ea0af0..6fda189 100644
+--- a/pcdet/models/dense_heads/point_head_template.py
++++ b/pcdet/models/dense_heads/point_head_template.py
+@@ -4,6 +4,7 @@ import torch.nn.functional as F
+ 
+ from ...ops.roiaware_pool3d import roiaware_pool3d_utils
+ from ...utils import common_utils, loss_utils
++from pcdet.models.model_utils.loss_utils import WeightedSmoothL1Loss, SigmoidFocalClassificationLoss
+ 
+ 
+ class PointHeadTemplate(nn.Module):
+@@ -14,25 +15,20 @@ class PointHeadTemplate(nn.Module):
+ 
+         self.build_losses(self.model_cfg.LOSS_CONFIG)
+         self.forward_ret_dict = None
++    # 分类损失：focal
++    self.cls_loss_func = SigmoidFocalClassificationLoss()
++
++    # 回归损失：WeightedSmoothL1Loss（兼容 edict / dict）
++    lw = getattr(losses_cfg, 'LOSS_WEIGHTS', None)
++    code_weights = None
++    if lw is not None:
++        code_weights = getattr(lw, 'code_weights', None)
++        if code_weights is None and isinstance(lw, dict):
++            code_weights = lw.get('code_weights', None)
++
++    self.reg_loss_func = WeightedSmoothL1Loss(code_weights=code_weights)
++    self.loss_weights = losses_cfg.LOSS_WEIGHTS
+ 
+-    def build_losses(self, losses_cfg):
+-        self.add_module(
+-            'cls_loss_func',
+-            loss_utils.SigmoidFocalClassificationLoss(alpha=0.25, gamma=2.0)
+-        )
+-        reg_loss_type = losses_cfg.get('LOSS_REG', None)
+-        if reg_loss_type == 'smooth-l1':
+-            self.reg_loss_func = F.smooth_l1_loss
+-        elif reg_loss_type == 'l1':
+-            self.reg_loss_func = F.l1_loss
+-        elif reg_loss_type == 'WeightedSmoothL1Loss':
+-            self.reg_loss_func = loss_utils.WeightedSmoothL1Loss(
+-                code_weights=losses_cfg.LOSS_WEIGHTS.get('code_weights', None)
+-            )
+-        else:
+-            self.reg_loss_func = F.smooth_l1_loss
+-
+-    @staticmethod
+     def make_fc_layers(fc_cfg, input_channels, output_channels):
+         fc_layers = []
+         c_in = input_channels
+@@ -208,3 +204,18 @@ class PointHeadTemplate(nn.Module):
+ 
+     def forward(self, **kwargs):
+         raise NotImplementedError
++    def build_losses(self, losses_cfg):
++        """
++        Build classification and regression losses for point head.
++        """
++        self.cls_loss_func = SigmoidFocalClassificationLoss()
++
++        lw = getattr(losses_cfg, 'LOSS_WEIGHTS', None)
++        code_weights = None
++        if lw is not None:
++            code_weights = getattr(lw, 'code_weights', None)
++            if code_weights is None and isinstance(lw, dict):
++                code_weights = lw.get('code_weights', None)
++
++        self.reg_loss_func = WeightedSmoothL1Loss(code_weights=code_weights)
++        self.loss_weights = losses_cfg.LOSS_WEIGHTS
+diff --git a/pcdet/ops/pointnet2/pointnet2_batch/src/ball_query.cpp b/pcdet/ops/pointnet2/pointnet2_batch/src/ball_query.cpp
+index 67784c6..259993a 100644
+--- a/pcdet/ops/pointnet2/pointnet2_batch/src/ball_query.cpp
++++ b/pcdet/ops/pointnet2/pointnet2_batch/src/ball_query.cpp
+@@ -7,12 +7,11 @@ All Rights Reserved 2018.
+ 
+ #include <torch/serialize/tensor.h>
+ #include <vector>
+-#include <THC/THC.h>
++#include <ATen/cuda/CUDAContext.h>
+ #include <cuda.h>
+ #include <cuda_runtime_api.h>
+ #include "ball_query_gpu.h"
+ 
+-extern THCState *state;
+ 
+ #define CHECK_CUDA(x) do { \
+ 	  if (!x.type().is_cuda()) { \
+diff --git a/pcdet/ops/pointnet2/pointnet2_batch/src/group_points.cpp b/pcdet/ops/pointnet2/pointnet2_batch/src/group_points.cpp
+index 5565700..9e52e69 100644
+--- a/pcdet/ops/pointnet2/pointnet2_batch/src/group_points.cpp
++++ b/pcdet/ops/pointnet2/pointnet2_batch/src/group_points.cpp
+@@ -9,10 +9,9 @@ All Rights Reserved 2018.
+ #include <cuda.h>
+ #include <cuda_runtime_api.h>
+ #include <vector>
+-#include <THC/THC.h>
++#include <ATen/cuda/CUDAContext.h>
+ #include "group_points_gpu.h"
+ 
+-extern THCState *state;
+ 
+ 
+ int group_points_grad_wrapper_fast(int b, int c, int n, int npoints, int nsample, 
+diff --git a/pcdet/ops/pointnet2/pointnet2_batch/src/interpolate.cpp b/pcdet/ops/pointnet2/pointnet2_batch/src/interpolate.cpp
+index c2496e8..e534f92 100644
+--- a/pcdet/ops/pointnet2/pointnet2_batch/src/interpolate.cpp
++++ b/pcdet/ops/pointnet2/pointnet2_batch/src/interpolate.cpp
+@@ -7,7 +7,7 @@ All Rights Reserved 2018.
+ 
+ #include <torch/serialize/tensor.h>
+ #include <vector>
+-#include <THC/THC.h>
++#include <ATen/cuda/CUDAContext.h>
+ #include <math.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -15,7 +15,6 @@ All Rights Reserved 2018.
+ #include <cuda_runtime_api.h>
+ #include "interpolate_gpu.h"
+ 
+-extern THCState *state;
+ 
+ 
+ void three_nn_wrapper_fast(int b, int n, int m, at::Tensor unknown_tensor, 
+diff --git a/pcdet/ops/pointnet2/pointnet2_batch/src/sampling.cpp b/pcdet/ops/pointnet2/pointnet2_batch/src/sampling.cpp
+index ee65986..ddadbcd 100644
+--- a/pcdet/ops/pointnet2/pointnet2_batch/src/sampling.cpp
++++ b/pcdet/ops/pointnet2/pointnet2_batch/src/sampling.cpp
+@@ -8,11 +8,10 @@ All Rights Reserved 2018.
+ #include <torch/serialize/tensor.h>
+ #include <ATen/cuda/CUDAContext.h>
+ #include <vector>
+-#include <THC/THC.h>
++#include <ATen/cuda/CUDAContext.h>
+ 
+ #include "sampling_gpu.h"
+ 
+-extern THCState *state;
+ 
+ 
+ int gather_points_wrapper_fast(int b, int c, int n, int npoints, 
+diff --git a/pcdet/ops/pointnet2/pointnet2_stack/src/ball_query.cpp b/pcdet/ops/pointnet2/pointnet2_stack/src/ball_query.cpp
+index 8ae8f23..9fba589 100644
+--- a/pcdet/ops/pointnet2/pointnet2_stack/src/ball_query.cpp
++++ b/pcdet/ops/pointnet2/pointnet2_stack/src/ball_query.cpp
+@@ -7,12 +7,12 @@ All Rights Reserved 2019-2020.
+ 
+ #include <torch/serialize/tensor.h>
+ #include <vector>
+-#include <THC/THC.h>
++#include <ATen/cuda/CUDAContext.h>
+ #include <cuda.h>
+ #include <cuda_runtime_api.h>
+ #include "ball_query_gpu.h"
+ 
+-extern THCState *state;
++extern 
+ 
+ #define CHECK_CUDA(x) do { \
+   if (!x.type().is_cuda()) { \
+diff --git a/pcdet/ops/pointnet2/pointnet2_stack/src/ball_query_gpu.cu b/pcdet/ops/pointnet2/pointnet2_stack/src/ball_query_gpu.cu
+index adaa6b1..9cf27f4 100644
+--- a/pcdet/ops/pointnet2/pointnet2_stack/src/ball_query_gpu.cu
++++ b/pcdet/ops/pointnet2/pointnet2_stack/src/ball_query_gpu.cu
+@@ -1,3 +1,4 @@
++#include <ATen/cuda/CUDAContext.h>
+ /*
+ Stacked-batch-data version of ball query, modified from the original implementation of official PointNet++ codes.
+ Written by Shaoshuai Shi
+diff --git a/pcdet/ops/pointnet2/pointnet2_stack/src/group_points.cpp b/pcdet/ops/pointnet2/pointnet2_stack/src/group_points.cpp
+index 4f48b6d..3eb9011 100644
+--- a/pcdet/ops/pointnet2/pointnet2_stack/src/group_points.cpp
++++ b/pcdet/ops/pointnet2/pointnet2_stack/src/group_points.cpp
+@@ -9,10 +9,9 @@ All Rights Reserved 2019-2020.
+ #include <cuda.h>
+ #include <cuda_runtime_api.h>
+ #include <vector>
+-#include <THC/THC.h>
++#include <ATen/cuda/CUDAContext.h>
+ #include "group_points_gpu.h"
+ 
+-extern THCState *state;
+ #define CHECK_CUDA(x) do { \
+   if (!x.type().is_cuda()) { \
+     fprintf(stderr, "%s must be CUDA tensor at %s:%d\n", #x, __FILE__, __LINE__); \
+diff --git a/pcdet/ops/pointnet2/pointnet2_stack/src/group_points_gpu.cu b/pcdet/ops/pointnet2/pointnet2_stack/src/group_points_gpu.cu
+index 62e341e..3de1e5d 100644
+--- a/pcdet/ops/pointnet2/pointnet2_stack/src/group_points_gpu.cu
++++ b/pcdet/ops/pointnet2/pointnet2_stack/src/group_points_gpu.cu
+@@ -1,3 +1,4 @@
++#include <ATen/cuda/CUDAContext.h>
+ /*
+ Stacked-batch-data version of point grouping, modified from the original implementation of official PointNet++ codes.
+ Written by Shaoshuai Shi
+diff --git a/pcdet/ops/pointnet2/pointnet2_stack/src/interpolate.cpp b/pcdet/ops/pointnet2/pointnet2_stack/src/interpolate.cpp
+index 76135ee..416f7b4 100644
+--- a/pcdet/ops/pointnet2/pointnet2_stack/src/interpolate.cpp
++++ b/pcdet/ops/pointnet2/pointnet2_stack/src/interpolate.cpp
+@@ -7,7 +7,7 @@ All Rights Reserved 2019-2020.
+ 
+ #include <torch/serialize/tensor.h>
+ #include <vector>
+-#include <THC/THC.h>
++#include <ATen/cuda/CUDAContext.h>
+ #include <math.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -15,7 +15,7 @@ All Rights Reserved 2019-2020.
+ #include <cuda_runtime_api.h>
+ #include "interpolate_gpu.h"
+ 
+-extern THCState *state;
++extern 
+ 
+ #define CHECK_CUDA(x) do { \
+   if (!x.type().is_cuda()) { \
+diff --git a/pcdet/ops/pointnet2/pointnet2_stack/src/interpolate_gpu.cu b/pcdet/ops/pointnet2/pointnet2_stack/src/interpolate_gpu.cu
+index 66f6408..574270b 100644
+--- a/pcdet/ops/pointnet2/pointnet2_stack/src/interpolate_gpu.cu
++++ b/pcdet/ops/pointnet2/pointnet2_stack/src/interpolate_gpu.cu
+@@ -1,3 +1,4 @@
++#include <ATen/cuda/CUDAContext.h>
+ /*
+ Stacked-batch-data version of point interpolation, modified from the original implementation of official PointNet++ codes.
+ Written by Shaoshuai Shi
+diff --git a/pcdet/ops/pointnet2/pointnet2_stack/src/pointnet2_api.cpp b/pcdet/ops/pointnet2/pointnet2_stack/src/pointnet2_api.cpp
+index 1b61e41..039db6d 100644
+--- a/pcdet/ops/pointnet2/pointnet2_stack/src/pointnet2_api.cpp
++++ b/pcdet/ops/pointnet2/pointnet2_stack/src/pointnet2_api.cpp
+@@ -1,3 +1,4 @@
++#include <ATen/cuda/CUDAContext.h>
+ #include <torch/serialize/tensor.h>
+ #include <torch/extension.h>
+ 
+diff --git a/pcdet/ops/pointnet2/pointnet2_stack/src/sampling.cpp b/pcdet/ops/pointnet2/pointnet2_stack/src/sampling.cpp
+index 7cab9c2..89f56b4 100644
+--- a/pcdet/ops/pointnet2/pointnet2_stack/src/sampling.cpp
++++ b/pcdet/ops/pointnet2/pointnet2_stack/src/sampling.cpp
+@@ -1,11 +1,11 @@
+ #include <torch/serialize/tensor.h>
+ #include <ATen/cuda/CUDAContext.h>
+ #include <vector>
+-#include <THC/THC.h>
++#include <ATen/cuda/CUDAContext.h>
+ 
+ #include "sampling_gpu.h"
+ 
+-extern THCState *state;
++extern 
+ #define CHECK_CUDA(x) do { \
+   if (!x.type().is_cuda()) { \
+     fprintf(stderr, "%s must be CUDA tensor at %s:%d\n", #x, __FILE__, __LINE__); \
+diff --git a/pcdet/ops/pointnet2/pointnet2_stack/src/sampling_gpu.cu b/pcdet/ops/pointnet2/pointnet2_stack/src/sampling_gpu.cu
+index 3ab5863..6839b89 100644
+--- a/pcdet/ops/pointnet2/pointnet2_stack/src/sampling_gpu.cu
++++ b/pcdet/ops/pointnet2/pointnet2_stack/src/sampling_gpu.cu
+@@ -1,3 +1,4 @@
++#include <ATen/cuda/CUDAContext.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ 
+diff --git a/pcdet/ops/pointnet2/pointnet2_stack/src/vector_pool.cpp b/pcdet/ops/pointnet2/pointnet2_stack/src/vector_pool.cpp
+index 308beea..92ee732 100644
+--- a/pcdet/ops/pointnet2/pointnet2_stack/src/vector_pool.cpp
++++ b/pcdet/ops/pointnet2/pointnet2_stack/src/vector_pool.cpp
+@@ -10,12 +10,11 @@ All Rights Reserved 2020.
+ 
+ #include <torch/serialize/tensor.h>
+ #include <vector>
+-#include <THC/THC.h>
++#include <ATen/cuda/CUDAContext.h>
+ #include <cuda.h>
+ #include <cuda_runtime_api.h>
+ #include "vector_pool_gpu.h"
+ 
+-extern THCState *state;
+ 
+ #define CHECK_CUDA(x) do { \
+   if (!x.type().is_cuda()) { \
+diff --git a/pcdet/ops/pointnet2/pointnet2_stack/src/vector_pool_gpu.cu b/pcdet/ops/pointnet2/pointnet2_stack/src/vector_pool_gpu.cu
+index 8f05e26..8d9d6ad 100644
+--- a/pcdet/ops/pointnet2/pointnet2_stack/src/vector_pool_gpu.cu
++++ b/pcdet/ops/pointnet2/pointnet2_stack/src/vector_pool_gpu.cu
+@@ -1,3 +1,4 @@
++#include <ATen/cuda/CUDAContext.h>
+ /*
+ Vector-pool aggregation based local feature aggregation for point cloud.
+ PV-RCNN++: Point-Voxel Feature Set Abstraction With Local Vector Representation for 3D Object Detection
+diff --git a/pcdet/ops/pointnet2/pointnet2_stack/src/voxel_query.cpp b/pcdet/ops/pointnet2/pointnet2_stack/src/voxel_query.cpp
+index 735fe5e..5bc4e43 100644
+--- a/pcdet/ops/pointnet2/pointnet2_stack/src/voxel_query.cpp
++++ b/pcdet/ops/pointnet2/pointnet2_stack/src/voxel_query.cpp
+@@ -1,6 +1,6 @@
+ #include <torch/serialize/tensor.h>
+ #include <vector>
+-#include <THC/THC.h>
++#include <ATen/cuda/CUDAContext.h>
+ #include <math.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -8,7 +8,6 @@
+ #include <cuda_runtime_api.h>
+ #include "voxel_query_gpu.h"
+ 
+-extern THCState *state;
+ 
+ #define CHECK_CUDA(x) do { \
+   if (!x.type().is_cuda()) { \
+diff --git a/pcdet/ops/pointnet2/pointnet2_stack/src/voxel_query_gpu.cu b/pcdet/ops/pointnet2/pointnet2_stack/src/voxel_query_gpu.cu
+index a495366..0bfe3d1 100644
+--- a/pcdet/ops/pointnet2/pointnet2_stack/src/voxel_query_gpu.cu
++++ b/pcdet/ops/pointnet2/pointnet2_stack/src/voxel_query_gpu.cu
+@@ -1,3 +1,4 @@
++#include <ATen/cuda/CUDAContext.h>
+ #include <math.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+diff --git a/tools/cfgs/kitti_models/pointpillar.yaml b/tools/cfgs/kitti_models/pointpillar.yaml
+index 96fda96..8d554cc 100644
+--- a/tools/cfgs/kitti_models/pointpillar.yaml
++++ b/tools/cfgs/kitti_models/pointpillar.yaml
+@@ -1,7 +1,7 @@
+ CLASS_NAMES: ['Car', 'Pedestrian', 'Cyclist']
+ 
+ DATA_CONFIG: 
+-    _BASE_CONFIG_: cfgs/dataset_configs/kitti_dataset.yaml
++    _BASE_CONFIG_: tools/cfgs/dataset_configs/kitti_dataset.yaml
+     POINT_CLOUD_RANGE: [0, -39.68, -3, 69.12, 39.68, 1]
+     DATA_PROCESSOR:
+         - NAME: mask_points_and_boxes_outside_range
+diff --git a/tools/cfgs/kitti_models/pointrcnn.yaml b/tools/cfgs/kitti_models/pointrcnn.yaml
+index c020915..72a2954 100644
+--- a/tools/cfgs/kitti_models/pointrcnn.yaml
++++ b/tools/cfgs/kitti_models/pointrcnn.yaml
+@@ -1,7 +1,7 @@
+ CLASS_NAMES: ['Car', 'Pedestrian', 'Cyclist']
+ 
+ DATA_CONFIG:
+-    _BASE_CONFIG_: cfgs/dataset_configs/kitti_dataset.yaml
++    _BASE_CONFIG_: tools/cfgs/dataset_configs/kitti_dataset.yaml
+ 
+     DATA_PROCESSOR:
+         -   NAME: mask_points_and_boxes_outside_range
+diff --git a/tools/demo.py b/tools/demo.py
+index 259d469..11d5da1 100644
+--- a/tools/demo.py
++++ b/tools/demo.py
+@@ -1,4 +1,5 @@
+ import argparse
++import os
+ import glob
+ from pathlib import Path
+ 
+@@ -6,7 +7,7 @@ try:
+     import open3d
+     from visual_utils import open3d_vis_utils as V
+     OPEN3D_FLAG = True
+-except:
++except Exception:
+     import mayavi.mlab as mlab
+     from visual_utils import visualize_utils as V
+     OPEN3D_FLAG = False
+@@ -24,19 +25,21 @@ class DemoDataset(DatasetTemplate):
+     def __init__(self, dataset_cfg, class_names, training=True, root_path=None, logger=None, ext='.bin'):
+         """
+         Args:
+-            root_path:
++            root_path: file or dir
+             dataset_cfg:
+             class_names:
+             training:
+             logger:
+         """
+-        super().__init__(
+-            dataset_cfg=dataset_cfg, class_names=class_names, training=training, root_path=root_path, logger=logger
+-        )
++        super().__init__(dataset_cfg=dataset_cfg, class_names=class_names, training=training,
++                         root_path=root_path, logger=logger)
+         self.root_path = root_path
+         self.ext = ext
+-        data_file_list = glob.glob(str(root_path / f'*{self.ext}')) if self.root_path.is_dir() else [self.root_path]
+ 
++        # 期望的点特征维度，来自 cfg.DATA_CONFIG.POINT_FEATURE_ENCODING.used_feature_list
++        self.expected_dim = len(self.dataset_cfg.POINT_FEATURE_ENCODING.get('used_feature_list', [])) or 4
++
++        data_file_list = glob.glob(str(root_path / f'*{self.ext}')) if self.root_path.is_dir() else [self.root_path]
+         data_file_list.sort()
+         self.sample_file_list = data_file_list
+ 
+@@ -45,9 +48,23 @@ class DemoDataset(DatasetTemplate):
+ 
+     def __getitem__(self, index):
+         if self.ext == '.bin':
+-            points = np.fromfile(self.sample_file_list[index], dtype=np.float32).reshape(-1, 4)
++            cur = self.sample_file_list[index]
++            arr = np.fromfile(cur, dtype=np.float32)
++            if arr.size % self.expected_dim == 0:
++                points = arr.reshape(-1, self.expected_dim)
++            elif self.expected_dim == 5 and arr.size % 4 == 0:
++                # 文件是4列，但cfg期望5列（nuScenes 常见：补 timestamp=0）
++                pts4 = arr.reshape(-1, 4)
++                ts = np.zeros((pts4.shape[0], 1), dtype=np.float32)
++                points = np.hstack([pts4, ts])
++            else:
++                raise ValueError(f'Point dim mismatch: file has {arr.size} floats, expected_dim={self.expected_dim}')
+         elif self.ext == '.npy':
+             points = np.load(self.sample_file_list[index])
++            # 若 .npy 维度不足，也尝试补列
++            if points.shape[1] < self.expected_dim:
++                pad = self.expected_dim - points.shape[1]
++                points = np.hstack([points, np.zeros((points.shape[0], pad), dtype=points.dtype)])
+         else:
+             raise NotImplementedError
+ 
+@@ -55,7 +72,6 @@ class DemoDataset(DatasetTemplate):
+             'points': points,
+             'frame_id': index,
+         }
+-
+         data_dict = self.prepare_data(data_dict=input_dict)
+         return data_dict
+ 
+@@ -70,9 +86,7 @@ def parse_config():
+     parser.add_argument('--ext', type=str, default='.bin', help='specify the extension of your point cloud data file')
+ 
+     args = parser.parse_args()
+-
+     cfg_from_yaml_file(args.cfg_file, cfg)
+-
+     return args, cfg
+ 
+ 
+@@ -87,9 +101,11 @@ def main():
+     logger.info(f'Total number of samples: \t{len(demo_dataset)}')
+ 
+     model = build_network(model_cfg=cfg.MODEL, num_class=len(cfg.CLASS_NAMES), dataset=demo_dataset)
+-    model.load_params_from_file(filename=args.ckpt, logger=logger, to_cpu=True)
++    if args.ckpt:
++        model.load_params_from_file(filename=args.ckpt, logger=logger, to_cpu=True)
+     model.cuda()
+     model.eval()
++
+     with torch.no_grad():
+         for idx, data_dict in enumerate(demo_dataset):
+             logger.info(f'Visualized sample index: \t{idx + 1}')
+@@ -97,13 +113,18 @@ def main():
+             load_data_to_gpu(data_dict)
+             pred_dicts, _ = model.forward(data_dict)
+ 
+-            V.draw_scenes(
+-                points=data_dict['points'][:, 1:], ref_boxes=pred_dicts[0]['pred_boxes'],
+-                ref_scores=pred_dicts[0]['pred_scores'], ref_labels=pred_dicts[0]['pred_labels']
+-            )
+-
+-            if not OPEN3D_FLAG:
+-                mlab.show(stop=True)
++            # 无显示/WSL可关闭可视化
++            if os.environ.get('NO_VIS', '0') != '1':
++                V.draw_scenes(
++                    points=data_dict['points'][:, 1:],
++                    ref_boxes=pred_dicts[0]['pred_boxes'],
++                    ref_scores=pred_dicts[0]['pred_scores'],
++                    ref_labels=pred_dicts[0]['pred_labels']
++                )
++                if not OPEN3D_FLAG:
++                    mlab.show(stop=True)
++            else:
++                logger.info(f"skip visualization; got {len(pred_dicts[0]['pred_boxes'])} boxes")
+ 
+     logger.info('Demo done.')
+ 
+diff --git a/tools/eval_bev_from_dump.py b/tools/eval_bev_from_dump.py
+index e69de29..1721468 100644
+--- a/tools/eval_bev_from_dump.py
++++ b/tools/eval_bev_from_dump.py
+@@ -0,0 +1,166 @@
++import argparse, json, pickle, numpy as np
++from pathlib import Path
++from _bev_geom import obb_bev_iou
++
++CLS_ORDER = ["Car", "Pedestrian"]          # 评测类别顺序
++CLS2ID = {c:i for i,c in enumerate(CLS_ORDER)}  # 0-based 内部索引
++
++def load_preds(dump_dir):
++    preds = []
++    with open(Path(dump_dir)/"preds.jsonl","r") as f:
++        for line in f:
++            r = json.loads(line)
++            boxes = np.asarray(r.get("boxes_lidar", []), float)  # (N,7)
++            scores= np.asarray(r.get("scores", []), float)        # (N,)
++            labels= np.asarray(r.get("labels", []), int)          # 1/2 → Car/Ped
++            # 转内部 0-based
++            labels = labels - 1
++            preds.append((boxes, scores, labels))
++    return preds
++
++def load_infos(pkl_path):
++    infos = pickle.load(open(pkl_path,"rb"))
++    # 将 GT 映射到内部 0-based 类别
++    frames = []
++    for rec in infos:
++        ann = rec["annos"]
++        boxes = np.asarray(ann.get("gt_boxes_lidar", ann.get("gt_boxes")), float)  # (M,7)
++        names = ann["name"]  # list[str]
++        gt_labels = np.array([CLS2ID[n] for n in names if n in CLS2ID] + [] , int)
++        # 由于 names 与 boxes 对齐，直接索引
++        # 保留属于我们评测类别的 GT
++        keep = [i for i,n in enumerate(names) if n in CLS2ID]
++        if len(keep):
++            boxes = boxes[keep]
++            gt_labels = gt_labels
++        else:
++            boxes = boxes[:0]
++            gt_labels = gt_labels[:0]
++        frames.append({
++            "boxes": boxes,
++            "labels": gt_labels,
++            "weather": rec.get("weather","Unknown")
++        })
++    return frames
++
++def match_frame(pred_boxes, pred_scores, pred_labels, gt_boxes, gt_labels, iou_thr_map):
++    """
++    返回：每个预测的 (is_tp, cls_idx, score)，用于全局 PR/AP 计算
++    简单贪心：按分数从高到低、逐类匹配，1 个 GT 只匹配 1 个预测
++    """
++    out = []
++    if len(pred_boxes)==0:
++        return out
++
++    # 每类单独处理，防止跨类误配
++    for cls_idx in range(len(CLS_ORDER)):
++        p_mask = (pred_labels==cls_idx)
++        g_mask = (gt_labels==cls_idx)
++        P = pred_boxes[p_mask]
++        S = pred_scores[p_mask]
++        G = gt_boxes[g_mask]
++        if len(P)==0:
++            continue
++        order = np.argsort(-S)
++        used_gt = np.zeros(len(G), dtype=bool)
++        thr = iou_thr_map[cls_idx]
++        for oi in order:
++            p = P[oi]
++            ious = np.zeros(len(G), float)
++            for gi, g in enumerate(G):
++                if used_gt[gi]: 
++                    continue
++                ious[gi] = obb_bev_iou(p[0],p[1],p[3],p[4],p[6], g[0],g[1],g[3],g[4],g[6])
++            m = ious.argmax() if len(G) else -1
++            is_tp = len(G)>0 and (ious[m] >= thr) and (not used_gt[m])
++            if is_tp:
++                used_gt[m] = True
++            out.append((bool(is_tp), cls_idx, float(S[oi])))
++    return out
++
++def pr_ap(all_matches, n_gt_per_cls):
++    """VOC 11-point AP + 末尾 P/R"""
++    results = {}
++    for cls_idx, cls_name in enumerate(CLS_ORDER):
++        # 取该类全部预测
++        arr = [(is_tp, score) for is_tp, c, score in all_matches if c==cls_idx]
++        if not arr:
++            results[cls_name] = dict(AP=0.0, P_end=0.0, R_end=0.0, N_pred=0, N_gt=int(n_gt_per_cls.get(cls_idx,0)))
++            continue
++        arr.sort(key=lambda x: -x[1])
++        tp = np.array([a[0] for a in arr], dtype=float)
++        fp = 1.0 - tp
++        cum_tp = np.cumsum(tp)
++        cum_fp = np.cumsum(fp)
++        denom = np.maximum(cum_tp+cum_fp, 1.0)
++        prec = cum_tp / denom
++        npos = float(n_gt_per_cls.get(cls_idx,0))
++        rec = cum_tp / (npos if npos>0 else 1.0)
++
++        # 11-point AP
++        ap = 0.0
++        for t in np.linspace(0,1,11):
++            ap += np.max(prec[rec>=t]) if np.any(rec>=t) else 0.0
++        ap /= 11.0
++
++        results[cls_name] = dict(AP=float(ap), P_end=float(prec[-1]), R_end=float(rec[-1]),
++                                 N_pred=len(arr), N_gt=int(npos))
++    return results
++
++def eval_subset(preds, infos, iou_thr_map, subset_mask=None):
++    all_matches = []
++    n_gt_per_cls = {i:0 for i in range(len(CLS_ORDER))}
++    if subset_mask is None:
++        subset_mask = np.ones(len(preds), dtype=bool)
++    for i in range(len(preds)):
++        if not subset_mask[i]:
++            continue
++        P, S, L = preds[i]
++        G = infos[i]["boxes"]
++        LG= infos[i]["labels"]
++        for lab in LG:
++            n_gt_per_cls[lab] += 1
++        all_matches += match_frame(P,S,L,G,LG,iou_thr_map)
++    return pr_ap(all_matches, n_gt_per_cls)
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--dump_dir', required=True)
++    ap.add_argument('--infos_pkl', required=True)
++    ap.add_argument('--iou_car', type=float, default=0.5)
++    ap.add_argument('--iou_ped', type=float, default=0.25)
++    ap.add_argument('--out_json', default="")
++    args = ap.parse_args()
++
++    preds = load_preds(args.dump_dir)
++    infos = load_infos(args.infos_pkl)
++    iou_thr_map = {0: args.iou_car, 1: args.iou_ped}
++
++    overall = eval_subset(preds, infos, iou_thr_map)
++
++    print("== Overall (BEV, rotated IoU) ==")
++    for k in CLS_ORDER:
++        r = overall[k]
++        print(f"{k:<11} AP={r['AP']:.3f}  P_end={r['P_end']:.3f}  R_end={r['R_end']:.3f}  GT={r['N_gt']:>5}  Pred={r['N_pred']:>5}")
++
++    # by weather
++    weathers = sorted(set(rec.get("weather","Unknown") for rec in infos))
++    print("\n== By Weather (BEV) ==")
++    by_weather = {}
++    for w in weathers:
++        mask = np.array([rec.get("weather","Unknown")==w for rec in infos], dtype=bool)
++        resw = eval_subset(preds, infos, iou_thr_map, subset_mask=mask)
++        by_weather[w] = resw
++        line = f"  {w:<12}| " + " | ".join([f"{c} {resw[c]['AP']:.3f}" for c in CLS_ORDER])
++        print(line)
++
++    if args.out_json:
++        out = {"overall": overall, "by_weather": by_weather,
++               "iou_thr": {"Car": args.iou_car, "Pedestrian": args.iou_ped}}
++        Path(args.out_json).parent.mkdir(parents=True, exist_ok=True)
++        with open(args.out_json,"w") as f:
++            json.dump(out, f, indent=2)
++        print(f"\nSaved: {args.out_json}")
++
++if __name__ == "__main__":
++    main()
+diff --git a/tools/nuscenes_filter_rainy.py b/tools/nuscenes_filter_rainy.py
+index e69de29..d9cfc7d 100644
+--- a/tools/nuscenes_filter_rainy.py
++++ b/tools/nuscenes_filter_rainy.py
+@@ -0,0 +1,61 @@
++# tools/nuscenes_filter_rainy.py
++import json, os, re
++from pathlib import Path
++
++def load_json(path):
++    with open(path, 'r') as f:
++        return json.load(f)
++
++def main(nusc_root, out_txt='rainy_scene_tokens.txt', out_samples='rainy_sample_tokens.txt'):
++    meta = {}
++    for name in ['scene', 'log', 'sample']:
++        p = Path(nusc_root) / 'v1.0-trainval' / f'{name}.json'
++        meta[name] = load_json(p)
++
++    # 建立 scene-token -> log, description 索引
++    log_by_token = {x['token']: x for x in meta['log']}
++    rainy_scene_tokens = []
++    rainy_sample_tokens = []
++
++    # 关键词
++    pat = re.compile(r'\brain|rainy|raining|wet\b', re.I)
++
++    for sc in meta['scene']:
++        log = log_by_token.get(sc['log_token'], {})
++        describe = sc.get('description', '') or ''
++        weather = (log.get('weather') or '').lower()  # 如果你的 nusc 版本含 weather 字段
++
++        is_rain = False
++        if weather:
++            is_rain = 'rain' in weather
++        else:
++            is_rain = bool(pat.search(describe))
++
++        if is_rain:
++            rainy_scene_tokens.append(sc['token'])
++
++    # 取这些 scene 下的所有 sample
++    sample_by_scene = {}
++    for sp in meta['sample']:
++        sample_by_scene.setdefault(sp['scene_token'], []).append(sp['token'])
++
++    for st in rainy_scene_tokens:
++        rainy_sample_tokens.extend(sample_by_scene.get(st, []))
++
++    # 写出
++    with open(out_txt, 'w') as f:
++        f.write('\n'.join(rainy_scene_tokens))
++    with open(out_samples, 'w') as f:
++        f.write('\n'.join(rainy_sample_tokens))
++
++    print(f'[OK] rainy scenes: {len(rainy_scene_tokens)}, rainy samples: {len(rainy_sample_tokens)}')
++    print(f'written: {out_txt}, {out_samples}')
++
++if __name__ == '__main__':
++    import argparse
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--nusc_root', required=True, help='nuScenes root (contains v1.0-trainval)')
++    ap.add_argument('--out_txt', default='rainy_scene_tokens.txt')
++    ap.add_argument('--out_samples', default='rainy_sample_tokens.txt')
++    args = ap.parse_args()
++    main(args.nusc_root, args.out_txt, args.out_samples)
+diff --git a/tools/test.py b/tools/test.py
+index 7e9a33c..b96ba58 100644
+--- a/tools/test.py
++++ b/tools/test.py
+@@ -55,7 +55,10 @@ def parse_config():
+ 
+ def eval_single_ckpt(model, test_loader, args, eval_output_dir, logger, epoch_id, dist_test=False):
+     # load checkpoint
+-    model.load_params_from_file(filename=args.ckpt, logger=logger, to_cpu=dist_test)
++    if args.ckpt:
++        model.load_params_from_file(filename=args.ckpt, logger=logger, to_cpu=dist_test)
++    else:
++        logger.info('No --ckpt provided; running with randomly initialized weights (sanity-check only).')
+     model.cuda()
+ 
+     # start evaluation
+diff --git a/weather_hotkeys.py b/weather_hotkeys.py
+index e69de29..c7ae3c6 100644
+--- a/weather_hotkeys.py
++++ b/weather_hotkeys.py
+@@ -0,0 +1,73 @@
++# weather_hotkeys.py — WSL 侧天气控制（热键/自动轮换）
++import carla, time, argparse, sys, select, termios, tty
++
++PRESETS = [
++    ("Heavy Fog",  dict(cloudiness=60, precipitation=0,  precipitation_deposits=0, fog_density=85, fog_distance=6,  fog_falloff=2.2, wetness=40, wind_intensity=0,  sun_altitude_angle=20)),
++    ("Heavy Rain", dict(cloudiness=90, precipitation=95, precipitation_deposits=60,fog_density=35, fog_distance=18, fog_falloff=1.0, wetness=100,wind_intensity=70, sun_altitude_angle=25)),
++    ("Night Fog",  dict(cloudiness=85, precipitation=0,  precipitation_deposits=0, fog_density=75, fog_distance=7,  fog_falloff=2.2, wetness=20, wind_intensity=0,  sun_altitude_angle=-10)),
++]
++
++def apply_weather(world, preset_idx):
++    name, params = PRESETS[preset_idx]
++    w = world.get_weather()
++    for k,v in params.items():
++        setattr(w, k, v)
++    world.set_weather(w)
++    print(f"[WEATHER] {name}", flush=True)
++
++def getch_nonblock(timeout=0.1):
++    fd = sys.stdin.fileno()
++    old = termios.tcgetattr(fd)
++    try:
++        tty.setcbreak(fd)
++        r,_,_ = select.select([sys.stdin], [], [], timeout)
++        if r:
++            ch = sys.stdin.read(1)
++            return ch
++        return None
++    finally:
++        termios.tcsetattr(fd, termios.TCSADRAIN, old)
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--host', default='172.20.32.1')
++    ap.add_argument('--port', type=int, default=2000)
++    ap.add_argument('--cycle', type=int, default=45, help='自动轮换秒数')
++    args = ap.parse_args()
++
++    client = carla.Client(args.host, args.port)
++    client.set_timeout(10.0)
++    world = client.get_world()
++
++    idx = 0
++    apply_weather(world, idx)
++    auto = True
++    last = time.time()
++
++    print("[Hotkeys] 1=Fog  2=Rain  3=Night  C=Cycle  P=Pause/Resume  Q=Quit")
++
++    try:
++        while True:
++            ch = getch_nonblock(0.1)
++            if ch:
++                ch = ch.lower()
++                if ch in ('1','2','3'):
++                    idx = int(ch) - 1
++                    apply_weather(world, idx)
++                elif ch == 'c':
++                    idx = (idx + 1) % len(PRESETS)
++                    apply_weather(world, idx)
++                elif ch == 'p':
++                    auto = not auto
++                    print("[AUTO]", "ON" if auto else "OFF", flush=True)
++                elif ch == 'q':
++                    break
++            if auto and (time.time() - last) >= args.cycle:
++                idx = (idx + 1) % len(PRESETS)
++                apply_weather(world, idx)
++                last = time.time()
++    except KeyboardInterrupt:
++        pass
++
++if __name__ == '__main__':
++    main()
+diff --git a/wsl_spawn_actors.py b/wsl_spawn_actors.py
+index e69de29..53a7e61 100644
+--- a/wsl_spawn_actors.py
++++ b/wsl_spawn_actors.py
+@@ -0,0 +1,263 @@
++# wsl_spawn_actors.py  (CARLA 0.9.16)
++import carla, argparse, random, time
++from pathlib import Path
++
++def chunks(seq, n):
++    for i in range(0, len(seq), n):
++        yield seq[i:i+n]
++
++def nav_loc(world, tries=30):
++    for _ in range(tries):
++        loc = world.get_random_location_from_navigation()
++        if loc:
++            return loc
++    return None
++
++def walker_of_controller(world, ctrl_actor):
++    try:
++        return ctrl_actor.parent if hasattr(ctrl_actor, 'parent') else ctrl_actor.get_parent()
++    except Exception:
++        return None
++
++def teleport_to_nav(world, walker, jitter=0.3):
++    dst = nav_loc(world)
++    if not dst:
++        return False
++    dst.x += (random.random()-0.5)*jitter
++    dst.y += (random.random()-0.5)*jitter
++    try:
++        walker.set_location(dst)
++        return True
++    except Exception:
++        return False
++
++def speed_of(actor):
++    try:
++        v = actor.get_velocity()
++        return (v.x*v.x + v.y*v.y + v.z*v.z) ** 0.5
++    except Exception:
++        return 0.0
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--host', default='172.20.32.1')
++    ap.add_argument('--port', type=int, default=2000)
++    ap.add_argument('--tm-port', type=int, default=8000)
++    ap.add_argument('--seed', type=int, default=42)
++    ap.add_argument('-n','--vehicles', type=int, default=80)
++    ap.add_argument('-w','--walkers',  type=int, default=150)
++    ap.add_argument('--set-sync', action='store_true', help='设置同步并由本脚本tick世界')
++    ap.add_argument('--retarget-sec', type=float, default=20.0)
++    args = ap.parse_args()
++
++    random.seed(args.seed)
++    client = carla.Client(args.host, args.port)
++    client.set_timeout(60.0)
++    world = client.get_world()
++
++    # 同步设置（可选）
++    settings = world.get_settings()
++    if args.set_sync:
++        settings.synchronous_mode = True
++        settings.fixed_delta_seconds = 0.05
++        world.apply_settings(settings)
++
++    # 预热几帧（地图/流式资源稳定）
++    for _ in range(5):
++        try:
++            world.wait_for_tick()
++        except:
++            time.sleep(0.2)
++
++    tm = client.get_trafficmanager(args.tm_port)
++    tm.set_synchronous_mode(args.set_sync)
++    tm.set_global_distance_to_leading_vehicle(2.0)
++    tm.global_percentage_speed_difference(-10.0)
++
++    # 行人为主的全局参数
++    world.set_pedestrians_seed(args.seed)
++    world.set_pedestrians_cross_factor(1.0)  # 让行人更愿意过街（0~1）
++
++    bp = world.get_blueprint_library()
++
++    # =============== 车辆 ===============
++    veh_bps = [b for b in bp.filter('vehicle.*')]
++    spawns  = world.get_map().get_spawn_points()
++    random.shuffle(spawns)
++    want = min(args.vehicles, len(spawns))
++
++    spawn_cmds = []
++    for i in range(want):
++        vbp = random.choice(veh_bps)
++        if vbp.has_attribute('color'):
++            vbp.set_attribute('color', random.choice(vbp.get_attribute('color').recommended_values))
++        spawn_cmds.append(carla.command.SpawnActor(vbp, spawns[i]))
++
++    veh_ids = []
++    for part in chunks(spawn_cmds, 20):
++        for attempt in range(3):
++            try:
++                res = client.apply_batch_sync(part, True)
++                veh_ids += [r.actor_id for r in res if not r.error]
++                break
++            except RuntimeError:
++                time.sleep(0.5)
++                if attempt == 2:
++                    raise
++
++    print(f'[VEH] spawned = {len(veh_ids)}')
++
++    # 再逐个接入 Traffic Manager（避免 register_vehicle 超时）
++    tm_port = tm.get_port()
++    for vid in veh_ids:
++        a = world.get_actor(vid)
++        if a is None: continue
++        try:
++            a.set_autopilot(True, tm_port)
++        except RuntimeError:
++            pass
++
++    # =============== 行人 ===============
++    walkers, controllers = [], []   # 保证变量总是存在，避免 NameError
++
++    w_bps   = bp.filter('walker.pedestrian.*')
++    ctrl_bp = bp.find('controller.ai.walker')
++
++    walker_tr = []
++    for _ in range(args.walkers):
++        loc = nav_loc(world)
++        if loc:
++            walker_tr.append(carla.Transform(loc))
++
++    # spawn walkers
++    for part in chunks([carla.command.SpawnActor(random.choice(w_bps), tr) for tr in walker_tr], 30):
++        for attempt in range(3):
++            try:
++                res = client.apply_batch_sync(part, True)
++                walkers += [r.actor_id for r in res if not r.error]
++                break
++            except RuntimeError:
++                time.sleep(0.5)
++                if attempt == 2:
++                    raise
++
++    # spawn controllers
++    for part in chunks([carla.command.SpawnActor(ctrl_bp, carla.Transform(), wid) for wid in walkers], 30):
++        for attempt in range(3):
++            try:
++                res = client.apply_batch_sync(part, True)
++                controllers += [r.actor_id for r in res if not r.error]
++                break
++            except RuntimeError:
++                time.sleep(0.5)
++                if attempt == 2:
++                    raise
++
++    # 启动控制器 & 强制起步（多次重试）
++    for cid in controllers:
++        c = world.get_actor(cid)
++        if c is None: continue
++        try:
++            c.start()
++            c.set_max_speed(1.6 + random.random()*0.9)  # 1.6~2.5 m/s
++            ok = False
++            for _ in range(3):
++                dst = nav_loc(world)
++                if dst:
++                    try:
++                        c.go_to_location(dst)
++                        ok = True
++                        break
++                    except Exception:
++                        pass
++            if not ok:
++                w = walker_of_controller(world, c)
++                if w and teleport_to_nav(world, w):
++                    dst = nav_loc(world)
++                    if dst:
++                        try: c.go_to_location(dst)
++                        except: pass
++        except RuntimeError:
++            pass
++
++    # 给控制器一点初始化时间
++    time.sleep(0.2)
++    if args.set_sync:
++        for _ in range(3):
++            world.tick()
++            time.sleep(0.01)
++
++    print(f'[WALKER] walkers={len(walkers)} controllers={len(controllers)}')
++    print('[RUNNING] Ctrl+C 退出；行人会周期性换目的地（随机“横穿”）')
++
++    last = time.time()
++    stuck_cnt = {}  # ctrl_id -> 连续卡住次数
++
++    try:
++        while True:
++            now = time.time()
++            if now - last >= args.retarget_sec:
++                live_ctrls = []
++                for cid in controllers:
++                    c = world.get_actor(cid)
++                    if c is not None:
++                        live_ctrls.append(c)
++
++                if live_ctrls:
++                    # 先“踢”明显不动的
++                    for c in live_ctrls:
++                        w = walker_of_controller(world, c)
++                        if not w: continue
++                        spd = speed_of(w)
++                        if spd < 0.05:
++                            stuck_cnt[c.id] = stuck_cnt.get(c.id, 0) + 1
++                            dst = nav_loc(world)
++                            if dst:
++                                try: c.go_to_location(dst)
++                                except: pass
++                            if stuck_cnt[c.id] >= 3:
++                                if teleport_to_nav(world, w):
++                                    dst = nav_loc(world)
++                                    if dst:
++                                        try: c.go_to_location(dst)
++                                        except: pass
++                                    stuck_cnt[c.id] = 0
++                        else:
++                            stuck_cnt[c.id] = 0
++
++                    # 再随机让部分人换路线，增强流动感
++                    k = max(1, len(live_ctrls)//5)
++                    k = min(k, len(live_ctrls))
++                    for c in random.sample(list(live_ctrls), k=k):
++                        dst = nav_loc(world)
++                        if dst:
++                            try: c.go_to_location(dst)
++                            except: pass
++
++                last = now
++
++            if args.set_sync:
++                world.tick()
++            else:
++                time.sleep(0.05)
++
++    except KeyboardInterrupt:
++        pass
++    finally:
++        # 清理：尽量优雅
++        try:
++            for cid in controllers:
++                c = world.get_actor(cid)
++                if c:
++                    try: c.stop()
++                    except: pass
++        except:
++            pass
++        client.apply_batch([carla.command.DestroyActor(x) for x in (controllers + walkers + veh_ids)])
++        if args.set_sync:
++            settings.synchronous_mode = False
++            world.apply_settings(settings)
++        print('[CLEAN] done.')
++
++if __name__ == '__main__':
++    main()

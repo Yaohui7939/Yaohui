@@ -1,0 +1,26 @@
+python - <<'PY'
+import pickle, numpy as np
+from pathlib import Path
+import os, pickle, numpy as np
+from pcdet.ops.iou3d_nms.iou3d_nms_utils import boxes_bev_iou_cpu
+
+root = Path(os.environ['CARLA_KITTI_ROOT'])
+res   = pickle.load(open(root/'debug/result_val5_forward.pkl','rb'))
+infos = pickle.load(open(root/'kitti_infos_val5.pkl','rb'))
+
+found=False
+for fid, pred in zip(res['frame_id'], res['boxes_lidar']):
+    info = next(x for x in infos if x['point_cloud']['lidar_idx']==fid)
+    gt   = info['annos'].get('gt_boxes_lidar', None)
+    pn, gn = (0 if pred is None else len(pred)), (0 if gt is None else len(gt))
+    print(f"[PAIR] {fid}: pred={pn}, gt={gn}")
+    if pn>0 and gn>0:
+        ious = boxes_bev_iou_cpu(pred, gt).max(axis=1)
+        print("IoU(min/med/max):", float(ious.min()), float(np.median(ious)), float(ious.max()),
+              "  ratio>=0.3:", float((ious>=0.3).mean()))
+        found=True
+        break
+
+if not found:
+    print("没有能计算IoU的帧（预测或GT为空）")
+PY

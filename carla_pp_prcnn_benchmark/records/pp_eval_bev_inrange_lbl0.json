@@ -1,0 +1,153 @@
+{
+  "metric": "BEV AP (greedy match)",
+  "iou_th": {
+    "Car": 0.5,
+    "Pedestrian": 0.25
+  },
+  "overall": {
+    "Car": {
+      "AP": 0.0,
+      "num_gt": 1200,
+      "num_pred": 204,
+      "P@end": 0.0,
+      "R@end": 0.0
+    },
+    "Pedestrian": {
+      "AP": 0.0,
+      "num_gt": 200,
+      "num_pred": 0,
+      "P@end": 0.0,
+      "R@end": 0.0
+    }
+  },
+  "by_weather": {
+    "night_light": {
+      "Car": {
+        "AP": 0.0,
+        "num_gt": 150,
+        "num_pred": 26,
+        "P@end": 0.0,
+        "R@end": 0.0
+      },
+      "Pedestrian": {
+        "AP": 0.0,
+        "num_gt": 25,
+        "num_pred": 0,
+        "P@end": 0.0,
+        "R@end": 0.0
+      }
+    },
+    "fog_heavy": {
+      "Car": {
+        "AP": 0.0,
+        "num_gt": 180,
+        "num_pred": 30,
+        "P@end": 0.0,
+        "R@end": 0.0
+      },
+      "Pedestrian": {
+        "AP": 0.0,
+        "num_gt": 30,
+        "num_pred": 0,
+        "P@end": 0.0,
+        "R@end": 0.0
+      }
+    },
+    "rain_heavy": {
+      "Car": {
+        "AP": 0.0,
+        "num_gt": 168,
+        "num_pred": 28,
+        "P@end": 0.0,
+        "R@end": 0.0
+      },
+      "Pedestrian": {
+        "AP": 0.0,
+        "num_gt": 28,
+        "num_pred": 0,
+        "P@end": 0.0,
+        "R@end": 0.0
+      }
+    },
+    "rain_light": {
+      "Car": {
+        "AP": 0.0,
+        "num_gt": 144,
+        "num_pred": 25,
+        "P@end": 0.0,
+        "R@end": 0.0
+      },
+      "Pedestrian": {
+        "AP": 0.0,
+        "num_gt": 24,
+        "num_pred": 0,
+        "P@end": 0.0,
+        "R@end": 0.0
+      }
+    },
+    "clear_light": {
+      "Car": {
+        "AP": 0.0,
+        "num_gt": 204,
+        "num_pred": 34,
+        "P@end": 0.0,
+        "R@end": 0.0
+      },
+      "Pedestrian": {
+        "AP": 0.0,
+        "num_gt": 34,
+        "num_pred": 0,
+        "P@end": 0.0,
+        "R@end": 0.0
+      }
+    },
+    "clear_heavy": {
+      "Car": {
+        "AP": 0.0,
+        "num_gt": 90,
+        "num_pred": 15,
+        "P@end": 0.0,
+        "R@end": 0.0
+      },
+      "Pedestrian": {
+        "AP": 0.0,
+        "num_gt": 15,
+        "num_pred": 0,
+        "P@end": 0.0,
+        "R@end": 0.0
+      }
+    },
+    "night_heavy": {
+      "Car": {
+        "AP": 0.0,
+        "num_gt": 114,
+        "num_pred": 21,
+        "P@end": 0.0,
+        "R@end": 0.0
+      },
+      "Pedestrian": {
+        "AP": 0.0,
+        "num_gt": 19,
+        "num_pred": 0,
+        "P@end": 0.0,
+        "R@end": 0.0
+      }
+    },
+    "fog_light": {
+      "Car": {
+        "AP": 0.0,
+        "num_gt": 150,
+        "num_pred": 25,
+        "P@end": 0.0,
+        "R@end": 0.0
+      },
+      "Pedestrian": {
+        "AP": 0.0,
+        "num_gt": 25,
+        "num_pred": 0,
+        "P@end": 0.0,
+        "R@end": 0.0
+      }
+    }
+  }
+}

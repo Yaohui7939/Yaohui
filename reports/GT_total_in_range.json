@@ -1,0 +1,19 @@
+{
+  "GT_total": 1400,
+  "per_class": {
+    "Pedestrian": 200,
+    "Car": 1200
+  },
+  "range": [
+    0,
+    -40,
+    -3,
+    70.4,
+    40,
+    1
+  ],
+  "classes": [
+    "Car",
+    "Pedestrian"
+  ]
+}
