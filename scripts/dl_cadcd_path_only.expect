@@ -1,0 +1,6 @@
+#!/usr/bin/expect -f
+set timeout -1
+spawn python external/cadc_devkit/download_cadcd.py
+expect "Please enter the path to store the dataset."
+send -- "/home/yaohui/OpenPCDet/data/cadc_raw\r"
+interact

@@ -1,0 +1,1 @@
+[OK] GT_total_in_range=1400  per_class={'Pedestrian': 200, 'Car': 1200}  -> /home/yaohui/OpenPCDet/reports/GT_total_in_range.txt
