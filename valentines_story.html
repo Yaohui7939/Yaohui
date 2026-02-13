@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>From a message to a future - 2025.12.25 to 2026.02.14</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Space+Grotesk:wght@400;500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --rose: #f5c4cf;
+      --wine: #2a0f25;
+      --night: #0b0a17;
+      --cream: #fff7ef;
+      --peach: #f7d4c2;
+      --blush: #f3b5c3;
+      --accent: #ff89a6;
+      --gold: #f3e3c6;
+      --shadow: rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      background: var(--night);
+      color: var(--cream);
+      scroll-behavior: smooth;
+    }
+    main {
+      height: 100vh;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+    }
+    section {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 3rem 1.5rem;
+      scroll-snap-align: start;
+      overflow: hidden;
+    }
+    h1, h2, h3 {
+      font-family: 'Playfair Display', 'Space Grotesk', serif;
+      letter-spacing: 0.6px;
+      margin: 0 0 0.8rem;
+    }
+    p {
+      margin: 0.25rem 0;
+      line-height: 1.6;
+      color: #f9f2ea;
+    }
+    .subtitle {
+      font-size: 0.95rem;
+      opacity: 0.8;
+    }
+    .soft-button {
+      margin-top: 1.5rem;
+      padding: 0.85rem 1.6rem;
+      border: none;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--night);
+      background: linear-gradient(120deg, #ffd1dc, #f4c2c2, #ffe8cf);
+      box-shadow: 0 14px 40px rgba(0,0,0,0.2);
+      cursor: pointer;
+      transition: transform 250ms ease, box-shadow 250ms ease, filter 200ms ease;
+    }
+    .soft-button:hover { transform: translateY(-2px); box-shadow: 0 18px 48px rgba(0,0,0,0.22); filter: brightness(1.02); }
+    .soft-button:active { transform: translateY(0); box-shadow: 0 10px 28px rgba(0,0,0,0.18); }
+    .story-cta {
+      margin-top: 1rem;
+      padding: 0.65rem 1.2rem;
+      border: none;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.16);
+      color: #fef3ef;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 220ms ease, background 220ms ease, box-shadow 220ms ease;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.22);
+    }
+    .story-cta:hover { transform: translateY(-2px); background: rgba(255,255,255,0.22); }
+    .story-cta:active { transform: translateY(0); box-shadow: 0 8px 16px rgba(0,0,0,0.18); }
+
+    .bg-dark-gradient {
+      background:
+        linear-gradient(135deg, rgba(26,12,24,0.78), rgba(11,10,26,0.85)),
+        radial-gradient(circle at 20% 20%, rgba(255,188,209,0.2), transparent 35%),
+        radial-gradient(circle at 80% 10%, rgba(255,231,206,0.2), transparent 30%),
+        url('assets/hellotalk.jpg') center/cover no-repeat;
+    }
+    .bg-light {
+      background:
+        linear-gradient(135deg, rgba(255,248,242,0.82), rgba(255,232,224,0.82) 65%, rgba(255,220,233,0.84)),
+        url('assets/50daysbackground.png') center/cover no-repeat;
+      color: #2d1b1f;
+    }
+    .bg-train {
+      background: linear-gradient(120deg, rgba(22,10,25,0.62), rgba(28,17,36,0.82)), url('assets/train.jpg') center/cover no-repeat;
+    }
+    .bg-hotel {
+      background: linear-gradient(120deg, rgba(46,20,30,0.62), rgba(20,10,8,0.78)), url('assets/hotelgift.jpg') center/cover no-repeat;
+    }
+    .bg-hotpot {
+      background: linear-gradient(120deg, rgba(48,15,20,0.7), rgba(20,10,8,0.72)), url('assets/hotpot.jpg') center/cover no-repeat;
+      backdrop-filter: blur(2px);
+    }
+    .bg-distance {
+      background: linear-gradient(125deg, rgba(9,7,22,0.78), rgba(30,12,32,0.82)), url('assets/ourdistance.jpg') center/cover no-repeat;
+    }
+    .bg-stars {
+      background:
+        linear-gradient(135deg, rgba(10,9,24,0.78), rgba(12,14,38,0.82)),
+        radial-gradient(circle at 10% 10%, rgba(255,196,214,0.15), transparent 35%),
+        radial-gradient(circle at 80% 20%, rgba(255,255,255,0.12), transparent 32%),
+        url('assets/confession.jpg') center/cover no-repeat;
+    }
+    .bg-future {
+      background: linear-gradient(135deg, #fff3ed, #ffe0ec 60%, #f7d7ff);
+      color: #2b1c22;
+    }
+    .bg-final-love {
+      background:
+        linear-gradient(135deg, rgba(10,9,24,0.7), rgba(12,14,38,0.78)),
+        radial-gradient(circle at 20% 20%, rgba(255,217,226,0.3), transparent 40%),
+        radial-gradient(circle at 80% 10%, rgba(255,228,205,0.3), transparent 35%),
+        url('assets/lastpage.jpg') center/cover no-repeat;
+      color: #f9f2ea;
+    }
+    .bg-final-love::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, rgba(7,6,18,0.72), rgba(12,10,22,0.68));
+      z-index: 0;
+    }
+    .starfield {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,0.7), transparent 55%),
+        radial-gradient(1.5px 1.5px at 70% 20%, rgba(255,255,255,0.6), transparent 55%),
+        radial-gradient(1.2px 1.2px at 50% 80%, rgba(255,255,255,0.4), transparent 55%),
+        radial-gradient(2px 2px at 80% 70%, rgba(255,188,209,0.5), transparent 55%);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .glass {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 22px 70px rgba(0,0,0,0.35);
+      border-radius: 24px;
+      padding: 2.4rem 2rem;
+      max-width: 780px;
+      width: min(86vw, 900px);
+      backdrop-filter: blur(12px);
+    }
+    .glass.light {
+      background: rgba(255,255,255,0.35);
+      border: 1px solid rgba(255,255,255,0.4);
+      box-shadow: 0 18px 50px rgba(212,164,164,0.25);
+    }
+    .count {
+      font-size: clamp(2.8rem, 6vw, 4.5rem);
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #2d1b1f;
+      animation: breathe 6s ease-in-out infinite;
+    }
+    .days-label {
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      color: #4a3036;
+    }
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 750ms ease, transform 750ms ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .panels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      width: 100%;
+      height: 100%;
+      padding: 2rem;
+    }
+    .panel {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 18px 42px rgba(0,0,0,0.28);
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      min-height: 50vh;
+    }
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.05), rgba(0,0,0,0.55));
+    }
+    .panel .panel-text {
+      position: relative;
+      padding: 1.6rem;
+      color: #fff3ef;
+      font-size: 1.1rem;
+      letter-spacing: 0.4px;
+      text-shadow: 0 6px 24px rgba(0,0,0,0.55);
+    }
+    .panel.a { background-image: url('assets/waitan.jpg'); }
+    .panel.b { background-image: url('assets/nanjingrode.jpg'); }
+    .panel.c { background-image: url('assets/yuarden.jpg'); }
+
+    .floating {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(255,193,203,0.3), transparent 65%);
+      filter: blur(50px);
+      animation: float 12s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .floating.one { top: 6%; left: 12%; }
+    .floating.two { bottom: 8%; right: 10%; animation-duration: 14s; }
+    @keyframes float { from { transform: translateY(0); } to { transform: translateY(-18px); } }
+    @keyframes breathe {
+      0% { opacity: 0.82; transform: translateY(2px); }
+      50% { opacity: 1; transform: translateY(-4px); }
+      100% { opacity: 0.85; transform: translateY(2px); }
+    }
+
+    .typing {
+      font-size: clamp(1.5rem, 4vw, 2.4rem);
+      color: #fce5f0;
+      min-height: 2.6rem;
+    }
+    .confession {
+      font-size: clamp(2.5rem, 6vw, 3.4rem);
+      font-weight: 700;
+      color: #ffd1e3;
+      letter-spacing: 1px;
+      margin-top: 0.6rem;
+      opacity: 0;
+      transition: opacity 900ms ease;
+    }
+    .confession.show { opacity: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 250ms ease;
+      padding: 1.2rem;
+    }
+    .modal-backdrop.show { opacity: 1; pointer-events: auto; }
+    .modal {
+      background: #fffaf6;
+      color: #2b1c22;
+      border-radius: 18px;
+      padding: 1.8rem;
+      max-width: 420px;
+      width: min(90vw, 460px);
+      text-align: center;
+      box-shadow: 0 18px 48px rgba(0,0,0,0.25);
+    }
+    .modal button {
+      margin-top: 1rem;
+      padding: 0.75rem 1.4rem;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(120deg, #ffd3df, #ffe1c4);
+      color: #2b1c22;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.15);
+    }
+
+    .audio-note {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 0.75rem 1rem;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+    }
+    .audio-note button {
+      margin-left: 0.75rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(120deg, #ffd1dc, #ffe8cf);
+      color: #2b1c22;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    /* Final love prompt */
+    .final-stack {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1.5rem;
+      z-index: 1;
+    }
+    .final-layer {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 2rem 1.2rem;
+      opacity: 0;
+      transform: translateY(18px) scale(0.99);
+      transition: opacity 600ms ease, transform 600ms ease;
+    }
+    .final-layer.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      z-index: 2;
+    }
+    .final-headline {
+      font-family: 'Playfair Display', 'Space Grotesk', serif;
+      font-size: clamp(1.9rem, 4vw, 2.6rem);
+      letter-spacing: 0.6px;
+      margin: 0 0 1.2rem;
+      color: #fffdf7;
+      text-shadow: 0 8px 28px rgba(0,0,0,0.45);
+    }
+    .final-sub {
+      color: #f2e1eb;
+      margin-bottom: 1.4rem;
+      font-size: 1rem;
+    }
+    .final-question {
+      font-size: clamp(1.4rem, 3.5vw, 2.1rem);
+      font-weight: 700;
+      color: #fffdf7;
+      margin: 0 0 1.6rem;
+      text-shadow: 0 8px 24px rgba(0,0,0,0.42);
+    }
+    .final-primary, .final-choice {
+      border: none;
+      border-radius: 999px;
+      padding: 0.9rem 1.8rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.22);
+      transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease, opacity 300ms ease;
+      background: linear-gradient(120deg, #ffb3c8, #ffd2b5);
+      color: #3a2028;
+    }
+    .final-primary:hover { transform: translateY(-2px); filter: brightness(1.03); }
+    .final-primary:active { transform: translateY(0); box-shadow: 0 10px 24px rgba(0,0,0,0.18); }
+    .final-choices {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .final-choice {
+      min-width: 120px;
+      background: linear-gradient(120deg, #ffc3d9, #ffe7c8);
+    }
+    .final-choice:hover { transform: translateY(-2px); filter: brightness(1.04); }
+    .final-choice:active { transform: translateY(0); box-shadow: 0 10px 22px rgba(0,0,0,0.18); }
+    .final-choices.fade-out {
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition: opacity 500ms ease, transform 500ms ease;
+    }
+    .final-letter {
+      max-width: 760px;
+      margin: 1.5rem auto 1rem;
+      font-family: 'Caveat', 'Playfair Display', cursive;
+      font-size: clamp(1.2rem, 3.2vw, 1.6rem);
+      line-height: 1.7;
+      color: #fff7ed;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 700ms ease, transform 700ms ease;
+      text-shadow: 0 10px 26px rgba(0,0,0,0.4);
+    }
+    .final-letter.show { opacity: 1; transform: translateY(0); }
+    .final-closing {
+      font-family: 'Playfair Display', 'Space Grotesk', serif;
+      font-size: clamp(1.4rem, 3vw, 1.8rem);
+      color: #fffdf7;
+      margin-top: 0.8rem;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 700ms ease 150ms, transform 700ms ease 150ms;
+      text-shadow: 0 10px 26px rgba(0,0,0,0.4);
+    }
+    .final-closing.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .glass { padding: 1.8rem 1.4rem; }
+      .panels { grid-template-columns: 1fr; grid-template-rows: repeat(3, 1fr); }
+      .panel { min-height: 42vh; }
+      .audio-note { left: 16px; right: auto; }
+    }
+    @media (max-width: 560px) {
+      .final-choices { flex-direction: column; }
+      .final-choice { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="opening" class="bg-dark-gradient">
+      <div class="floating one"></div>
+      <div class="floating two"></div>
+      <div class="glass reveal">
+        <h1>From a message to a future</h1>
+        <p class="subtitle">2025.12.25 - 2026.02.01</p>
+        <h2>On Dec 25, 2025 I sent our first HelloTalk message</h2>
+        <p>That message changed my future</p>
+        <button id="start-story" class="soft-button">Click to start our story</button>
+      </div>
+    </section>
+
+    <section id="duration" class="bg-light">
+      <div class="glass light reveal">
+        <h2 style="color:#3b2730;">Our Time</h2>
+        <div id="day-count" class="count">Loading...</div>
+        <div class="days-label">Days we've been together</div>
+        <p class="subtitle" style="color:#5d4148;">Every quiet day has you in it</p>
+        <button class="story-cta" data-target="#distance" style="color:#3b2730; background: rgba(0,0,0,0.06); box-shadow: 0 10px 26px rgba(114,80,80,0.2);">Next: Crossing the map</button>
+      </div>
+    </section>
+
+    <section id="distance" class="bg-distance">
+      <div class="glass reveal">
+        <h2>Back then we were separated by a map</h2>
+        <p class="subtitle">On the screen was distance, in my heart we were close</p>
+        <button class="story-cta" data-target="#train">Next: Night train departs</button>
+      </div>
+    </section>
+
+    <section id="train" class="bg-train">
+      <div class="glass reveal" style="max-width:780px;">
+        <h2>After half a month of chatting I bought a night train ticket to see you</h2>
+        <p class="subtitle">I didn’t know the future, but I knew I wouldn’t regret it</p>
+        <button class="story-cta" data-target="#shanghai">Next: Arriving in Shanghai</button>
+      </div>
+    </section>
+
+    <section id="shanghai" style="background: linear-gradient(135deg, #120b19, #0f0c1c);">
+      <div class="panels">
+        <div class="panel a reveal" data-delay="0">
+          <div class="panel-text">The Bund · River breeze cool, your smile warm</div>
+        </div>
+        <div class="panel b reveal" data-delay="120">
+          <div class="panel-text">Nanjing Road · Crowds everywhere, I only see you</div>
+        </div>
+        <div class="panel c reveal" data-delay="240">
+          <div class="panel-text">Yu Garden · Lights are bright, you are brighter</div>
+        </div>
+      </div>
+      <div style="position:absolute; bottom:24px; width:100%; text-align:center;">
+        <button class="story-cta" data-target="#hotel">Next: Hotel surprise</button>
+      </div>
+    </section>
+
+    <section id="hotel" class="bg-hotel">
+      <div class="glass reveal">
+        <h2>I prepared a surprise for you at the hotel</h2>
+        <p class="subtitle">In that moment I realized how much I cared</p>
+        <button class="story-cta" data-target="#hotpot">Next: The warmth of hotpot</button>
+      </div>
+    </section>
+
+    <section id="hotpot" class="bg-hotpot">
+      <div class="glass reveal">
+        <h2>Jan 26, 2026 · Hotpot</h2>
+        <p class="subtitle">So much laughter and warmth; I just want to share the next pot with you</p>
+        <button class="story-cta" data-target="#confession">Next: The 1 AM confession</button>
+      </div>
+    </section>
+
+    <section id="confession" class="bg-stars">
+      <div class="starfield"></div>
+      <div class="glass reveal">
+        <h3 class="typing" id="typing-line"></h3>
+        <div id="confess-text" class="confession">I lOVE YOU</div>
+        <p class="subtitle">Not impulse, but certainty</p>
+        <button class="story-cta" data-target="#future">Next: Toward the future</button>
+      </div>
+    </section>
+
+    <section id="future" class="bg-future">
+      <div class="glass light reveal">
+        <h2>From the first message to today I’m more and more certain</h2>
+        <p class="subtitle" style="color:#50323a;">Walk with me toward a farther future</p>
+        <button id="future-btn" class="soft-button">Continue toward our future</button>
+        <button class="story-cta" data-target="#final-love" style="color:#3b2730; background: rgba(0,0,0,0.05); box-shadow: 0 10px 24px rgba(92,66,66,0.18);">Go to our answer</button>
+      </div>
+    </section>
+
+    <section id="final-love" class="bg-final-love">
+      <div class="final-stack">
+        <div class="final-layer show" id="stage-intro">
+          <div>
+            <h2 class="final-headline">The future is long, and I want to walk it with you</h2>
+            <p class="final-sub">Press gently, we’ll move forward together</p>
+            <button class="final-primary" id="go-next">👉 Keep walking into our future</button>
+          </div>
+        </div>
+
+        <div class="final-layer" id="stage-choice">
+          <div>
+            <p class="final-question">If time came again, would you still want to meet me?</p>
+            <div class="final-choices" id="choice-group">
+              <button class="final-choice" data-answer="yes">Yes</button>
+              <button class="final-choice" data-answer="sure">Of course yes</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="final-layer" id="stage-letter">
+          <div>
+            <p class="final-letter" id="letter-text">
+              Some words stayed in my heart for too long; I didn’t dare to say them<br>
+              But I want you to know<br>
+              I’ll walk every tomorrow with you, seriously<br>
+              Whether it’s sunny or rainy, I won’t let go<br>
+              Will you walk with me?
+            </p>
+            <p class="final-closing" id="closing-text">Harini ❤️, you have my heart. I love you. — Yaohui</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <p id="modal-text" style="font-size:1.2rem; margin-bottom:0.8rem; color:#000;">The future is long; I want to walk it with you for a long, long time</p>
+      <button id="close-modal">Okay, continue</button>
+    </div>
+  </div>
+
+  <div class="audio-note">
+    <span>"Just Want to Hide You Secretly" - Silence Wang & Rosy Zhao</span>
+    <button id="toggle-audio">Pause</button>
+  </div>
+
+  <audio id="bg-music" src="assets/toutou-canghao.mp3" loop playsinline></audio>
+
+  <script>
+    const startDate = new Date('2025-12-25T00:00:00');
+    const typingContent = 'At 1 AM on Feb 1, 2026 I told you';
+    const dayCountEl = document.getElementById('day-count');
+    const typingEl = document.getElementById('typing-line');
+    const confessionEl = document.getElementById('confess-text');
+    const modal = document.getElementById('modal');
+    const bgMusic = document.getElementById('bg-music');
+    let typingIndex = 0;
+    let typingTimer;
+
+    const stageIntro = document.getElementById('stage-intro');
+    const stageChoice = document.getElementById('stage-choice');
+    const stageLetter = document.getElementById('stage-letter');
+    const goNext = document.getElementById('go-next');
+    const choices = document.getElementById('choice-group');
+    const letter = document.getElementById('letter-text');
+    const closing = document.getElementById('closing-text');
+
+    function updateDays() {
+      const today = new Date();
+      const diff = Math.max(0, today - startDate);
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      dayCountEl.textContent = `${days} days`;
+    }
+
+    function typeLine() {
+      clearInterval(typingTimer);
+      typingEl.textContent = '';
+      typingIndex = 0;
+      typingTimer = setInterval(() => {
+        typingEl.textContent = typingContent.slice(0, typingIndex + 1);
+        typingIndex++;
+        if (typingIndex >= typingContent.length) {
+          clearInterval(typingTimer);
+          setTimeout(() => confessionEl.classList.add('show'), 350);
+        }
+      }, 90);
+    }
+
+    function observeReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const el = entry.target;
+            const delay = el.dataset.delay ? Number(el.dataset.delay) : 0;
+            setTimeout(() => el.classList.add('visible'), delay);
+            if (el.id === 'typing-line' || el.parentElement?.id === 'confession') {
+              typeLine();
+            }
+            observer.unobserve(el);
+          }
+        });
+      }, { threshold: 0.25 });
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    function setupButtons() {
+      const startBtn = document.getElementById('start-story');
+      const futureBtn = document.getElementById('future-btn');
+      const closeModal = document.getElementById('close-modal');
+      const toggleAudio = document.getElementById('toggle-audio');
+      const modalText = document.getElementById('modal-text');
+
+      startBtn.addEventListener('click', () => {
+        document.getElementById('duration').scrollIntoView({ behavior: 'smooth' });
+        fadeInAudio();
+      });
+      futureBtn.addEventListener('click', () => {
+        modalText.textContent = 'This is our page, Kanmaniye. We will keep adding many of our stories here!!!';
+        modal.classList.add('show');
+      });
+      closeModal.addEventListener('click', () => modal.classList.remove('show'));
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('show'); });
+
+      toggleAudio.addEventListener('click', () => {
+        if (bgMusic.paused) {
+          bgMusic.play().catch(() => {});
+          toggleAudio.textContent = 'Pause';
+        } else {
+          bgMusic.pause();
+          toggleAudio.textContent = 'Play';
+        }
+      });
+
+      document.querySelectorAll('.story-cta').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.target ? document.querySelector(btn.dataset.target) : null;
+          if (target) target.scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      goNext.addEventListener('click', () => {
+        stageIntro.classList.remove('show');
+        stageChoice.classList.add('show');
+      });
+      choices.addEventListener('click', (e) => {
+        const btn = e.target.closest('.final-choice');
+        if (!btn) return;
+        choices.classList.add('fade-out');
+        setTimeout(() => {
+          stageChoice.classList.remove('show');
+          stageLetter.classList.add('show');
+          requestAnimationFrame(() => {
+            letter.classList.add('show');
+            closing.classList.add('show');
+          });
+        }, 520);
+      });
+    }
+
+    function fadeInAudio() {
+      bgMusic.volume = 0;
+      bgMusic.play().catch(() => {});
+      let vol = 0;
+      const target = 0.25;
+      const step = 0.02;
+      const timer = setInterval(() => {
+        vol = Math.min(target, vol + step);
+        bgMusic.volume = vol;
+        if (vol >= target) clearInterval(timer);
+      }, 180);
+    }
+
+    function init() {
+      updateDays();
+      observeReveal();
+      setupButtons();
+      setInterval(updateDays, 1000 * 60 * 30);
+      setTimeout(fadeInAudio, 1200);
+    }
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
